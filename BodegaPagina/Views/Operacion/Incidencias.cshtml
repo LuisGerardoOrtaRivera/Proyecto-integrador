@@ -1,0 +1,103 @@
+@model BodegaPagina.ViewModels.IncidenciasIndexViewModel
+@{
+    ViewData["Title"] = "Incidencias";
+}
+
+<div class="container-fluid px-0">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+        <div>
+            <a asp-action="Index" class="small text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Volver a pedidos</a>
+            <h1 class="h3 mt-2 mb-1">Incidencias</h1>
+            <p class="text-muted mb-0">El selector respeta los valores permitidos por el CHECK de SQL Server.</p>
+        </div>
+        <span class="badge text-bg-light border align-self-start">Abierta · EnProceso · Resuelta · Cerrada · Cancelada</span>
+    </div>
+
+    <section class="card shadow-sm mb-4" aria-labelledby="filtros-incidencias">
+        <div class="card-body">
+            <h2 id="filtros-incidencias" class="h5 mb-3">Buscar y filtrar</h2>
+            <form asp-action="Incidencias" method="get" class="row g-3 align-items-end">
+                <div class="col-12 col-lg-7">
+                    <label asp-for="Buscar" class="form-label">Asunto, descripción, tipo o número de pedido</label>
+                    <input asp-for="Buscar" class="form-control" maxlength="200" placeholder="Escribe un criterio de búsqueda" />
+                </div>
+                <div class="col-12 col-md-8 col-lg-3">
+                    <label asp-for="Estado" class="form-label">Estado</label>
+                    <select asp-for="Estado" asp-items="Model.Estados" class="form-select">
+                        <option value="">Todos los estados</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-4 col-lg-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Filtrar</button>
+                    <a asp-action="Incidencias" class="btn btn-outline-secondary">Limpiar</a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card shadow-sm" aria-labelledby="lista-incidencias">
+        <div class="card-header bg-white d-flex flex-column flex-sm-row justify-content-between gap-2">
+            <h2 id="lista-incidencias" class="h5 mb-0">Incidencias registradas</h2>
+            <span class="small text-muted">@Model.TotalRegistros registro(s)</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light"><tr><th>ID / tipo</th><th>Asunto</th><th>Prioridad</th><th>Reportada por</th><th>Asignado a</th><th>Fecha reporte (UTC)</th><th>Vinculación</th><th>Estado / acción</th></tr></thead>
+                    <tbody>
+                    @if (Model.Incidencias.Count == 0)
+                    {
+                        <tr><td colspan="8" class="text-center text-muted py-4">No hay incidencias que coincidan con los filtros.</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var incidencia in Model.Incidencias)
+                        {
+                            <tr>
+                                <td><div class="fw-semibold">#@incidencia.IncidenciaId</div><small class="text-muted">@incidencia.Tipo</small></td>
+                                <td>@incidencia.Asunto</td>
+                                <td><span class="badge @(incidencia.Prioridad >= 4 ? "text-bg-danger" : incidencia.Prioridad == 3 ? "text-bg-warning" : "text-bg-light border")">@incidencia.Prioridad / 5</span></td>
+                                <td>@incidencia.Reporta</td>
+                                <td>@(incidencia.Asignado ?? "Sin asignar")</td>
+                                <td class="text-nowrap">@incidencia.FechaReporte.ToString("yyyy-MM-dd HH:mm")<br /><small class="text-muted">Límite: @(incidencia.FechaLimiteResolucion?.ToString("yyyy-MM-dd HH:mm") ?? "—")</small></td>
+                                <td>@if (!string.IsNullOrWhiteSpace(incidencia.NumeroPedido)){<span>Pedido @incidencia.NumeroPedido</span>}@if (!string.IsNullOrWhiteSpace(incidencia.Sucursal)){<br /><small class="text-muted">@incidencia.Sucursal</small>}</td>
+                                <td>
+                                    <form asp-action="CambiarEstadoIncidencia" method="post" class="d-flex flex-column gap-2" style="min-width: 180px;">
+                                        <input type="hidden" name="id" value="@incidencia.IncidenciaId" />
+                                        <input type="hidden" name="buscar" value="@Model.Buscar" />
+                                        <input type="hidden" name="estadoFiltro" value="@Model.Estado" />
+                                        <input type="hidden" name="pagina" value="@Model.Pagina" />
+                                        <select name="nuevoEstado" class="form-select form-select-sm" aria-label="Nuevo estado de incidencia #@incidencia.IncidenciaId">
+                                            @foreach (var estado in Model.Estados)
+                                            {
+                                                <option value="@estado.Value" selected="@(estado.Value == incidencia.Estado)">@estado.Text</option>
+                                            }
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">Guardar estado</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        @if (Model.TotalPaginas > 1)
+        {
+            <div class="card-footer bg-white d-flex justify-content-between align-items-center gap-2">
+                <span class="small text-muted">Página @Model.Pagina de @Model.TotalPaginas</span>
+                <div class="d-flex gap-2">
+                    @if (Model.Pagina > 1)
+                    {
+                        <a asp-action="Incidencias" asp-route-buscar="@Model.Buscar" asp-route-estado="@Model.Estado" asp-route-pagina="@(Model.Pagina - 1)" class="btn btn-sm btn-outline-secondary">Anterior</a>
+                    }
+                    @if (Model.Pagina < Model.TotalPaginas)
+                    {
+                        <a asp-action="Incidencias" asp-route-buscar="@Model.Buscar" asp-route-estado="@Model.Estado" asp-route-pagina="@(Model.Pagina + 1)" class="btn btn-sm btn-outline-secondary">Siguiente</a>
+                    }
+                </div>
+            </div>
+        }
+    </section>
+</div>

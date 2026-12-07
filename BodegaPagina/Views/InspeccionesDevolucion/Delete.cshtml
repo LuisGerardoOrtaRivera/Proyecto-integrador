@@ -1,0 +1,60 @@
+@using BodegaPagina.Services
+@model BodegaPagina.Models.InspeccionDevolucion
+
+@{
+    ViewData["Title"] = "Eliminar - InspeccionDevolucion";
+}
+
+<div class="bmx-card p-3 p-md-4 border-danger border-opacity-50">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+            <h2 class="h5 fw-bold text-danger mb-0">Eliminar registro: @CatalogoDisplay.Etiqueta("InspeccionDevolucion")</h2>
+            <small class="text-muted">¿Estás seguro de que deseas eliminar este elemento?</small>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Volver al listado
+        </a>
+    </div>
+
+    <dl class="row mb-4">
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("FechaInspeccion")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.FechaInspeccion)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Resultado")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Resultado)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Observaciones")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Observaciones)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Devolucion")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.Devolucion)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Empleado")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.Empleado)
+        </dd>
+    </dl>
+
+    <form asp-action="Delete" method="post" class="d-flex gap-2">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="InspeccionDevolucionId" />
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash me-1"></i>Confirmar eliminación
+        </button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+    </form>
+</div>

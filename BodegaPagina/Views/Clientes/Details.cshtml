@@ -1,0 +1,94 @@
+@using BodegaPagina.Services
+@model BodegaPagina.Models.Cliente
+
+@{
+    ViewData["Title"] = "Detalles - Cliente";
+}
+
+<div class="bmx-card p-3 p-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+            <h2 class="h5 fw-bold mb-0">Detalles: @CatalogoDisplay.Etiqueta("Cliente")</h2>
+            <small class="text-muted">Registro #@Model?.ClienteId</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model?.ClienteId" class="btn btn-bmx-navy btn-sm">
+                <i class="bi bi-pencil me-1"></i>Editar
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Volver al listado
+            </a>
+        </div>
+    </div>
+
+    <dl class="row mb-0">
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("CodigoCliente")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.CodigoCliente)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Nombres")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Nombres)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("ApellidoPaterno")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.ApellidoPaterno)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("ApellidoMaterno")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.ApellidoMaterno)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("FechaNacimiento")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.FechaNacimiento)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Rfc")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Rfc)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Sexo")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Sexo)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("FechaRegistro")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.FechaRegistro)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("EsActivo")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.EsActivo)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("AceptaAvisosPrivacidad")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.AceptaAvisosPrivacidad)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("TipoCliente")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.TipoCliente)
+        </dd>
+    </dl>
+</div>
+
+

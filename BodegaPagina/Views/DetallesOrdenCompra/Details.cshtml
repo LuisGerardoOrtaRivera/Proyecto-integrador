@@ -1,0 +1,76 @@
+@using BodegaPagina.Services
+@model BodegaPagina.Models.DetalleOrdenCompra
+
+@{
+    ViewData["Title"] = "Detalles - DetalleOrdenCompra";
+}
+
+<div class="bmx-card p-3 p-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+            <h2 class="h5 fw-bold mb-0">Detalles: @CatalogoDisplay.Etiqueta("DetalleOrdenCompra")</h2>
+            <small class="text-muted">Registro #@Model?.DetalleOrdenCompraId</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model?.DetalleOrdenCompraId" class="btn btn-bmx-navy btn-sm">
+                <i class="bi bi-pencil me-1"></i>Editar
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Volver al listado
+            </a>
+        </div>
+    </div>
+
+    <dl class="row mb-0">
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("NumeroLinea")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.NumeroLinea)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("CantidadSolicitada")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.CantidadSolicitada)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("CostoUnitario")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.CostoUnitario)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("DescuentoPorcentaje")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.DescuentoPorcentaje)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("ImpuestoPorcentaje")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.ImpuestoPorcentaje)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("OrdenCompra")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.OrdenCompra)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Producto")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.Producto)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("ProductoProveedor")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.ProductoProveedor)
+        </dd>
+    </dl>
+</div>
+
+

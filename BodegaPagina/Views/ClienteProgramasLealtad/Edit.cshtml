@@ -1,0 +1,72 @@
+@using BodegaPagina.Services
+@model BodegaPagina.Models.ClienteProgramaLealtad
+
+@{
+    ViewData["Title"] = "Editar - ClienteProgramaLealtad";
+}
+
+<div class="bmx-card p-3 p-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <h2 class="h5 fw-bold mb-0">Editar: @CatalogoDisplay.Etiqueta("ClienteProgramaLealtad")</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Volver al listado
+        </a>
+    </div>
+
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+        <div class="row g-3">
+            <input type="hidden" asp-for="ClienteProgramaLealtadId" />
+            <div class="col-12 col-md-6">
+                <label asp-for="ClienteId" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("ClienteId")</label>
+                <select asp-for="ClienteId" class="form-select" asp-items="ViewBag.ClienteId">
+                    <option value="">-- Seleccione una opción --</option>
+                </select>
+                <span asp-validation-for="ClienteId" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="ProgramaLealtadId" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("ProgramaLealtadId")</label>
+                <select asp-for="ProgramaLealtadId" class="form-select" asp-items="ViewBag.ProgramaLealtadId">
+                    <option value="">-- Seleccione una opción --</option>
+                </select>
+                <span asp-validation-for="ProgramaLealtadId" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="NivelLealtadId" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("NivelLealtadId")</label>
+                <select asp-for="NivelLealtadId" class="form-select" asp-items="ViewBag.NivelLealtadId">
+                    <option value="">-- Ninguno (opcional) --</option>
+                </select>
+                <span asp-validation-for="NivelLealtadId" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="FechaInscripcion" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("FechaInscripcion")</label>
+                <input asp-for="FechaInscripcion" class="form-control" />
+                <span asp-validation-for="FechaInscripcion" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="FechaBaja" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("FechaBaja")</label>
+                <input asp-for="FechaBaja" class="form-control" />
+                <span asp-validation-for="FechaBaja" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="Estado" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("Estado")</label>
+                <input asp-for="Estado" class="form-control" />
+                <span asp-validation-for="Estado" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-bmx-navy">
+                <i class="bi bi-save me-1"></i>Guardar cambios
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+

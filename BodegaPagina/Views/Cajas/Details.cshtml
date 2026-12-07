@@ -1,0 +1,64 @@
+@using BodegaPagina.Services
+@model BodegaPagina.Models.Caja
+
+@{
+    ViewData["Title"] = "Detalles - Caja";
+}
+
+<div class="bmx-card p-3 p-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+            <h2 class="h5 fw-bold mb-0">Detalles: @CatalogoDisplay.Etiqueta("Caja")</h2>
+            <small class="text-muted">Registro #@Model?.CajaId</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model?.CajaId" class="btn btn-bmx-navy btn-sm">
+                <i class="bi bi-pencil me-1"></i>Editar
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Volver al listado
+            </a>
+        </div>
+    </div>
+
+    <dl class="row mb-0">
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("NumeroCaja")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.NumeroCaja)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Descripcion")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Descripcion)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("EstadoCaja")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.EstadoCaja)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("FechaAlta")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.FechaAlta)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("FechaBaja")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.FechaBaja)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Sucursal")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.Sucursal)
+        </dd>
+    </dl>
+</div>
+
+

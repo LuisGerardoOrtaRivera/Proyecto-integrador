@@ -1,0 +1,72 @@
+@using BodegaPagina.Services
+@model BodegaPagina.Models.PagoVenta
+
+@{
+    ViewData["Title"] = "Eliminar - PagoVenta";
+}
+
+<div class="bmx-card p-3 p-md-4 border-danger border-opacity-50">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+            <h2 class="h5 fw-bold text-danger mb-0">Eliminar registro: @CatalogoDisplay.Etiqueta("PagoVenta")</h2>
+            <small class="text-muted">¿Estás seguro de que deseas eliminar este elemento?</small>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Volver al listado
+        </a>
+    </div>
+
+    <dl class="row mb-4">
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("FechaHoraPago")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.FechaHoraPago)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Importe")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Importe)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("ReferenciaTransaccion")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.ReferenciaTransaccion)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("EstadoPago")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.EstadoPago)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("MetodoPago")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.MetodoPago)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("TerminalPago")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.TerminalPago)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Venta")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.Venta)
+        </dd>
+    </dl>
+
+    <form asp-action="Delete" method="post" class="d-flex gap-2">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="PagoVentaId" />
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash me-1"></i>Confirmar eliminación
+        </button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+    </form>
+</div>

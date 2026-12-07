@@ -1,0 +1,88 @@
+@model BodegaPagina.ViewModels.PedidosIndexViewModel
+@{
+    ViewData["Title"] = "Pedidos e incidencias";
+}
+
+<div class="container-fluid px-0">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Pedidos</h1>
+            <p class="text-muted mb-0">Consulta de pedidos, detalle e historial de estados.</p>
+        </div>
+        <a asp-action="Incidencias" class="btn btn-outline-primary"><i class="bi bi-exclamation-triangle me-1"></i>Ver incidencias</a>
+    </div>
+
+    <section class="card shadow-sm mb-4" aria-labelledby="filtros-pedidos">
+        <div class="card-body">
+            <h2 id="filtros-pedidos" class="h5 mb-3">Buscar y filtrar</h2>
+            <form asp-action="Index" method="get" class="row g-3 align-items-end">
+                <div class="col-12 col-lg-6">
+                    <label asp-for="Buscar" class="form-label">Número de pedido o cliente</label>
+                    <input asp-for="Buscar" class="form-control" maxlength="200" placeholder="Número, código o nombre del cliente" />
+                </div>
+                <div class="col-12 col-md-8 col-lg-4">
+                    <label asp-for="EstadoPedidoId" class="form-label">Estado</label>
+                    <select asp-for="EstadoPedidoId" asp-items="Model.EstadosPedido" class="form-select">
+                        <option value="">Todos los estados</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-4 col-lg-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Filtrar</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card shadow-sm" aria-labelledby="lista-pedidos">
+        <div class="card-header bg-white d-flex flex-column flex-sm-row justify-content-between gap-2">
+            <h2 id="lista-pedidos" class="h5 mb-0">Pedidos registrados</h2>
+            <span class="small text-muted">@Model.TotalRegistros registro(s)</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light"><tr><th>Número</th><th>Cliente</th><th>Sucursal</th><th>Estado</th><th>Fecha del pedido (UTC)</th><th>Entrega programada (UTC)</th><th class="text-end">Total</th><th><span class="visually-hidden">Acciones</span></th></tr></thead>
+                    <tbody>
+                    @if (Model.Pedidos.Count == 0)
+                    {
+                        <tr><td colspan="8" class="text-center text-muted py-4">No hay pedidos que coincidan con los filtros.</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var pedido in Model.Pedidos)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@pedido.NumeroPedido</td>
+                                <td>@pedido.Cliente</td>
+                                <td>@pedido.Sucursal</td>
+                                <td><span class="badge @(pedido.EstadoActivo ? "text-bg-primary" : "text-bg-secondary")">@pedido.CodigoEstado · @pedido.NombreEstado</span></td>
+                                <td class="text-nowrap">@pedido.FechaPedido.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td class="text-nowrap">@(pedido.FechaProgramadaEntrega?.ToString("yyyy-MM-dd HH:mm") ?? "Sin fecha")</td>
+                                <td class="text-end text-nowrap">@pedido.Total.ToString("N2") @pedido.Moneda</td>
+                                <td><a asp-action="Detalle" asp-route-id="@pedido.PedidoId" class="btn btn-sm btn-outline-primary">Detalle</a></td>
+                            </tr>
+                        }
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        @if (Model.TotalPaginas > 1)
+        {
+            <div class="card-footer bg-white d-flex justify-content-between align-items-center gap-2">
+                <span class="small text-muted">Página @Model.Pagina de @Model.TotalPaginas</span>
+                <div class="d-flex gap-2">
+                    @if (Model.Pagina > 1)
+                    {
+                        <a asp-action="Index" asp-route-buscar="@Model.Buscar" asp-route-estadoPedidoId="@Model.EstadoPedidoId" asp-route-pagina="@(Model.Pagina - 1)" class="btn btn-sm btn-outline-secondary">Anterior</a>
+                    }
+                    @if (Model.Pagina < Model.TotalPaginas)
+                    {
+                        <a asp-action="Index" asp-route-buscar="@Model.Buscar" asp-route-estadoPedidoId="@Model.EstadoPedidoId" asp-route-pagina="@(Model.Pagina + 1)" class="btn btn-sm btn-outline-secondary">Siguiente</a>
+                    }
+                </div>
+            </div>
+        }
+    </section>
+</div>

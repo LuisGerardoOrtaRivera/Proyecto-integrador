@@ -1,0 +1,80 @@
+@using BodegaPagina.Services
+@model BodegaPagina.Models.UsuarioSistema
+
+@{
+    ViewData["Title"] = "Editar - UsuarioSistema";
+}
+
+<div class="bmx-card p-3 p-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <h2 class="h5 fw-bold mb-0">Editar: @CatalogoDisplay.Etiqueta("UsuarioSistema")</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Volver al listado
+        </a>
+    </div>
+
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+        <div class="row g-3">
+            <input type="hidden" asp-for="UsuarioSistemaId" />
+            <div class="col-12 col-md-6">
+                <label asp-for="EmpleadoId" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("EmpleadoId")</label>
+                <select asp-for="EmpleadoId" class="form-select" asp-items="ViewBag.EmpleadoId">
+                    <option value="">-- Seleccione una opción --</option>
+                </select>
+                <span asp-validation-for="EmpleadoId" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="NombreUsuario" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("NombreUsuario")</label>
+                <input asp-for="NombreUsuario" class="form-control" />
+                <span asp-validation-for="NombreUsuario" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="Correo" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("Correo")</label>
+                <input asp-for="Correo" class="form-control" />
+                <span asp-validation-for="Correo" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="HashContrasena" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("HashContrasena")</label>
+                <input asp-for="HashContrasena" class="form-control" />
+                <span asp-validation-for="HashContrasena" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6 d-flex align-items-end">
+                <div class="form-check form-switch mb-2">
+                    <input class="form-check-input" asp-for="Activo" />
+                    <label class="form-check-label small fw-semibold" asp-for="Activo">@CatalogoDisplay.Etiqueta("Activo")</label>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="FechaCreacion" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("FechaCreacion")</label>
+                <input asp-for="FechaCreacion" class="form-control" />
+                <span asp-validation-for="FechaCreacion" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="UltimoAcceso" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("UltimoAcceso")</label>
+                <input asp-for="UltimoAcceso" class="form-control" />
+                <span asp-validation-for="UltimoAcceso" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-bmx-navy">
+                <i class="bi bi-save me-1"></i>Guardar cambios
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+    @if (Model is not null)
+    {
+    <div class="mt-4">
+        @await Component.InvokeAsync("RelacionesCompuestas", new { entidad = "UsuarioSistema", id = Model.UsuarioSistemaId })
+    </div>
+    }
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+

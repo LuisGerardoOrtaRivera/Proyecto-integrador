@@ -1,0 +1,138 @@
+@model BodegaPagina.ViewModels.MovimientosInventarioConsultaViewModel
+@{
+    ViewData["Title"] = "Movimientos de inventario";
+}
+
+<div class="container-fluid px-0">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Movimientos de inventario</h1>
+            <p class="text-muted mb-0">Historial de solo lectura tomado de MovimientoInventario.</p>
+        </div>
+        <a asp-controller="InventarioOperacion" asp-action="Index" class="btn btn-outline-primary">
+            Volver a existencias
+        </a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorFiltro))
+    {
+        <div class="alert alert-warning" role="alert">@Model.ErrorFiltro</div>
+    }
+
+    <section class="card shadow-sm mb-4" aria-labelledby="filtros-movimientos">
+        <div class="card-body">
+            <h2 id="filtros-movimientos" class="h5 mb-3">Filtros</h2>
+            <form asp-action="Movimientos" method="get" class="row g-3 align-items-end">
+                <div class="col-12 col-md-6 col-lg-3">
+                    <label for="SucursalId" class="form-label">Sucursal</label>
+                    <select asp-for="SucursalId" class="form-select" asp-items="Model.Sucursales">
+                        <option value="">Todas las sucursales</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-6 col-lg-3">
+                    <label for="AlmacenId" class="form-label">Almacén</label>
+                    <select asp-for="AlmacenId" class="form-select" asp-items="Model.Almacenes">
+                        <option value="">Todos los almacenes</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-6 col-lg-3">
+                    <label for="BuscarProducto" class="form-label">Producto, SKU o motivo</label>
+                    <input asp-for="BuscarProducto" class="form-control" maxlength="100" />
+                </div>
+                <div class="col-12 col-md-6 col-lg-3">
+                    <label for="TipoMovimiento" class="form-label">Tipo de movimiento</label>
+                    <select asp-for="TipoMovimiento" class="form-select" asp-items="Model.TiposMovimiento">
+                        <option value="">Todos los tipos</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-6 col-lg-3">
+                    <label for="Desde" class="form-label">Desde</label>
+                    <input asp-for="Desde" type="date" class="form-control" />
+                </div>
+                <div class="col-12 col-md-6 col-lg-3">
+                    <label for="Hasta" class="form-label">Hasta</label>
+                    <input asp-for="Hasta" type="date" class="form-control" />
+                </div>
+                <div class="col-12 col-lg-6 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Filtrar</button>
+                    <a asp-action="Movimientos" class="btn btn-outline-secondary">Limpiar</a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card shadow-sm" aria-labelledby="movimientos-titulo">
+        <div class="card-header bg-white d-flex flex-column flex-sm-row justify-content-between gap-2">
+            <h2 id="movimientos-titulo" class="h5 mb-0">Historial</h2>
+            <span class="small text-muted">@Model.TotalRegistros registro(s)</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Fecha</th>
+                            <th scope="col">Sucursal / almacén</th>
+                            <th scope="col">Producto</th>
+                            <th scope="col">Tipo</th>
+                            <th scope="col" class="text-end">Cantidad</th>
+                            <th scope="col" class="text-end">Existencia anterior</th>
+                            <th scope="col" class="text-end">Existencia posterior</th>
+                            <th scope="col">Motivo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Movimientos.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">No hay movimientos que coincidan con los filtros.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var movimiento in Model.Movimientos)
+                            {
+                                <tr>
+                                    <td>@movimiento.FechaMovimiento.ToString("g")</td>
+                                    <td><span class="fw-semibold">@movimiento.CodigoSucursal - @movimiento.NombreSucursal</span><br /><small class="text-muted">@movimiento.CodigoAlmacen - @movimiento.NombreAlmacen</small></td>
+                                    <td><span class="fw-semibold">@movimiento.Sku</span><br /><small class="text-muted">@movimiento.NombreProducto</small></td>
+                                    <td><span class="badge text-bg-light border">@movimiento.TipoMovimiento</span></td>
+                                    <td class="text-end">@movimiento.Cantidad.ToString("N2")</td>
+                                    <td class="text-end">@(movimiento.ExistenciaAnterior?.ToString("N2") ?? "—")</td>
+                                    <td class="text-end">@(movimiento.ExistenciaPosterior?.ToString("N2") ?? "—")</td>
+                                    <td>@(string.IsNullOrWhiteSpace(movimiento.Motivo) ? "—" : movimiento.Motivo)</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer bg-white">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+                <span class="small text-muted">Página @Model.Pagina de @Model.TotalPaginas (@Model.TotalRegistros registros)</span>
+                @if (Model.TotalPaginas > 1)
+                {
+                    var inicio = Math.Max(1, Model.Pagina - 2);
+                    var fin = Math.Min(Model.TotalPaginas, Model.Pagina + 2);
+                    <nav aria-label="Paginación de movimientos">
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item @(Model.Pagina <= 1 ? "disabled" : "")">
+                                <a class="page-link" asp-action="Movimientos" asp-route-sucursalId="@Model.SucursalId" asp-route-almacenId="@Model.AlmacenId" asp-route-buscarProducto="@Model.BuscarProducto" asp-route-tipoMovimiento="@Model.TipoMovimiento" asp-route-desde="@(Model.Desde?.ToString("yyyy-MM-dd"))" asp-route-hasta="@(Model.Hasta?.ToString("yyyy-MM-dd"))" asp-route-pagina="@(Model.Pagina - 1)">Anterior</a>
+                            </li>
+                            @for (var numero = inicio; numero <= fin; numero++)
+                            {
+                                <li class="page-item @(numero == Model.Pagina ? "active" : "")">
+                                    <a class="page-link" asp-action="Movimientos" asp-route-sucursalId="@Model.SucursalId" asp-route-almacenId="@Model.AlmacenId" asp-route-buscarProducto="@Model.BuscarProducto" asp-route-tipoMovimiento="@Model.TipoMovimiento" asp-route-desde="@(Model.Desde?.ToString("yyyy-MM-dd"))" asp-route-hasta="@(Model.Hasta?.ToString("yyyy-MM-dd"))" asp-route-pagina="@numero" aria-current="@(numero == Model.Pagina ? "page" : null)">@numero</a>
+                                </li>
+                            }
+                            <li class="page-item @(Model.Pagina >= Model.TotalPaginas ? "disabled" : "")">
+                                <a class="page-link" asp-action="Movimientos" asp-route-sucursalId="@Model.SucursalId" asp-route-almacenId="@Model.AlmacenId" asp-route-buscarProducto="@Model.BuscarProducto" asp-route-tipoMovimiento="@Model.TipoMovimiento" asp-route-desde="@(Model.Desde?.ToString("yyyy-MM-dd"))" asp-route-hasta="@(Model.Hasta?.ToString("yyyy-MM-dd"))" asp-route-pagina="@(Model.Pagina + 1)">Siguiente</a>
+                            </li>
+                        </ul>
+                    </nav>
+                }
+            </div>
+        </div>
+    </section>
+</div>

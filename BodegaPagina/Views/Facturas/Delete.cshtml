@@ -1,0 +1,96 @@
+@using BodegaPagina.Services
+@model BodegaPagina.Models.Factura
+
+@{
+    ViewData["Title"] = "Eliminar - Factura";
+}
+
+<div class="bmx-card p-3 p-md-4 border-danger border-opacity-50">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+            <h2 class="h5 fw-bold text-danger mb-0">Eliminar registro: @CatalogoDisplay.Etiqueta("Factura")</h2>
+            <small class="text-muted">¿Estás seguro de que deseas eliminar este elemento?</small>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Volver al listado
+        </a>
+    </div>
+
+    <dl class="row mb-4">
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("FolioFiscal")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.FolioFiscal)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Uuidfiscal")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Uuidfiscal)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Serie")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Serie)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Folio")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Folio)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("FechaEmision")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.FechaEmision)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("EstadoFactura")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.EstadoFactura)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Subtotal")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Subtotal)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("ImpuestoTotal")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.ImpuestoTotal)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Total")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Total)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Cliente")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.Cliente)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Venta")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.Venta)
+        </dd>
+    </dl>
+
+    <form asp-action="Delete" method="post" class="d-flex gap-2">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="FacturaId" />
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash me-1"></i>Confirmar eliminación
+        </button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+    </form>
+</div>

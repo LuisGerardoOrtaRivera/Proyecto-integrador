@@ -1,0 +1,66 @@
+@using BodegaPagina.Services
+@model BodegaPagina.Models.ClienteProgramaLealtad
+
+@{
+    ViewData["Title"] = "Eliminar - ClienteProgramaLealtad";
+}
+
+<div class="bmx-card p-3 p-md-4 border-danger border-opacity-50">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+            <h2 class="h5 fw-bold text-danger mb-0">Eliminar registro: @CatalogoDisplay.Etiqueta("ClienteProgramaLealtad")</h2>
+            <small class="text-muted">¿Estás seguro de que deseas eliminar este elemento?</small>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Volver al listado
+        </a>
+    </div>
+
+    <dl class="row mb-4">
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("FechaInscripcion")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.FechaInscripcion)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("FechaBaja")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.FechaBaja)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Estado")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Estado)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Cliente")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.Cliente)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("NivelLealtad")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.NivelLealtad)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("ProgramaLealtad")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.ProgramaLealtad)
+        </dd>
+    </dl>
+
+    <form asp-action="Delete" method="post" class="d-flex gap-2">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="ClienteProgramaLealtadId" />
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash me-1"></i>Confirmar eliminación
+        </button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+    </form>
+</div>

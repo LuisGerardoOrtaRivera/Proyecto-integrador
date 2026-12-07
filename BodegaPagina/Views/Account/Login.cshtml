@@ -1,0 +1,60 @@
+@model BodegaPagina.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Iniciar sesión";
+    Layout = "_Layout";
+}
+
+<div class="bmx-login-bg d-flex align-items-center justify-content-center p-3">
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden" style="max-width: 430px; width: 100%;">
+        <div class="p-4 text-center" style="background-color: #0F2942;">
+            <img src="~/img/bodegamax-logo.svg" alt="Bodegamax" height="44" class="mb-2" />
+            <p class="text-light text-opacity-75 small mb-0">Sistema de Gestión de Tienda y Punto de Venta</p>
+        </div>
+
+        <div class="card-body p-4">
+            <h2 class="h5 fw-bold mb-3 text-center">Acceso al sistema</h2>
+
+            <form asp-controller="Account" asp-action="Login" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="ReturnUrl" />
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="UsuarioOCorreo" class="form-label fw-semibold small"></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                        <input asp-for="UsuarioOCorreo" class="form-control" autocomplete="username" placeholder="ej. admin o cajero" autofocus />
+                    </div>
+                    <span asp-validation-for="UsuarioOCorreo" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Contrasena" class="form-label fw-semibold small"></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                        <input asp-for="Contrasena" class="form-control" autocomplete="current-password" placeholder="Ingresa tu contraseña" />
+                    </div>
+                    <span asp-validation-for="Contrasena" class="text-danger small"></span>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input asp-for="Recordarme" class="form-check-input" />
+                    <label asp-for="Recordarme" class="form-check-label small"></label>
+                </div>
+
+                <button type="submit" class="btn btn-bmx-accent w-100 py-2">
+                    <i class="bi bi-box-arrow-in-right me-1"></i>Iniciar sesión
+                </button>
+            </form>
+        </div>
+
+        <div class="card-footer bg-light text-center py-2">
+            <small class="text-muted">Bodegamax &bull; Control de acceso por roles</small>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

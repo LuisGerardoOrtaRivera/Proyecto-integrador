@@ -1,0 +1,126 @@
+@using BodegaPagina.Services
+@model BodegaPagina.Models.MovimientoInventario
+
+@{
+    ViewData["Title"] = "Eliminar - MovimientoInventario";
+}
+
+<div class="bmx-card p-3 p-md-4 border-danger border-opacity-50">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+            <h2 class="h5 fw-bold text-danger mb-0">Eliminar registro: @CatalogoDisplay.Etiqueta("MovimientoInventario")</h2>
+            <small class="text-muted">¿Estás seguro de que deseas eliminar este elemento?</small>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Volver al listado
+        </a>
+    </div>
+
+    <dl class="row mb-4">
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("TipoMovimiento")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.TipoMovimiento)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Cantidad")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Cantidad)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("ExistenciaAnterior")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.ExistenciaAnterior)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("ExistenciaPosterior")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.ExistenciaPosterior)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("FechaMovimiento")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.FechaMovimiento)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("TransferenciaId")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.TransferenciaId)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Motivo")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Motivo)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Almacen")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.Almacen)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("ConteoInventarioNavigation")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.ConteoInventarioNavigation)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("DetalleDevolucion")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.DetalleDevolucion)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("DetallePedido")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.DetallePedido)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("DetalleRecepcion")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.DetalleRecepcion)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("DetalleSolicitudReabastecimiento")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.DetalleSolicitudReabastecimiento)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("DetalleVenta")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.DetalleVenta)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Producto")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.Producto)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("UsuarioSistema")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.UsuarioSistema)
+        </dd>
+    </dl>
+
+    <form asp-action="Delete" method="post" class="d-flex gap-2">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="MovimientoInventarioId" />
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash me-1"></i>Confirmar eliminación
+        </button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+    </form>
+</div>

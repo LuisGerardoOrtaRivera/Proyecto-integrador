@@ -1,0 +1,411 @@
+@model BodegaPagina.ViewModels.RelacionesCompuestasViewModel
+
+@if (Model.Entidad == "Empleado")
+{
+    <div class="row g-3">
+        <div class="col-12 col-xl-6">
+            <div class="bmx-card p-3">
+                <h3 class="h6 fw-bold mb-3"><i class="bi bi-shop me-2 text-primary"></i>Sucursales asignadas (EmpleadoSucursal)</h3>
+                <form asp-controller="RelacionesCompuestas" asp-action="AgregarEmpleadoSucursal" method="post" class="row g-2 mb-3">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="empleadoId" value="@Model.EntidadId" />
+                    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                    <div class="col-12 col-sm-6">
+                        <select name="sucursalId" class="form-select form-select-sm" asp-items="Model.SucursalesSelect" required>
+                            <option value="">-- Sucursal --</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <input type="date" name="fechaInicio" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <input type="date" name="fechaFin" class="form-control form-control-sm" title="Fecha fin (opcional)" />
+                    </div>
+                    <div class="col-8 col-sm-7">
+                        <input type="text" name="motivoAsignacion" class="form-control form-control-sm" placeholder="Motivo (opcional)" />
+                    </div>
+                    <div class="col-4 col-sm-2 d-flex align-items-center">
+                        <div class="form-check mb-0">
+                            <input type="checkbox" name="esPrincipal" value="true" class="form-check-input" id="chkEsPrincipalSuc" checked />
+                            <label class="form-check-label small" for="chkEsPrincipalSuc">Principal</label>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-3">
+                        <button type="submit" class="btn btn-bmx-accent btn-sm w-100">Agregar</button>
+                    </div>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Sucursal</th>
+                                <th>Inicio</th>
+                                <th>Principal</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var item in Model.EmpleadoSucursales)
+                        {
+                            <tr>
+                                <td class="small">@item.Sucursal.CodigoSucursal - @item.Sucursal.Nombre</td>
+                                <td class="small">@item.FechaInicio.ToString("yyyy-MM-dd")</td>
+                                <td>@(item.EsPrincipal ? "Sí" : "No")</td>
+                                <td class="text-end">
+                                    <form asp-controller="RelacionesCompuestas" asp-action="EliminarEmpleadoSucursal" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="empleadoId" value="@item.EmpleadoId" />
+                                        <input type="hidden" name="sucursalId" value="@item.SucursalId" />
+                                        <input type="hidden" name="fechaInicio" value="@item.FechaInicio.ToString("yyyy-MM-dd")" />
+                                        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-6">
+            <div class="bmx-card p-3">
+                <h3 class="h6 fw-bold mb-3"><i class="bi bi-diagram-2 me-2 text-primary"></i>Departamentos y puestos (EmpleadoDepartamento)</h3>
+                <form asp-controller="RelacionesCompuestas" asp-action="AgregarEmpleadoDepartamento" method="post" class="row g-2 mb-3">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="empleadoId" value="@Model.EntidadId" />
+                    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                    <div class="col-12 col-sm-6">
+                        <select name="puestoId" class="form-select form-select-sm" asp-items="Model.PuestosSelect" required>
+                            <option value="">-- Departamento / Puesto --</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <input type="date" name="fechaInicio" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <select name="tipoAsignacion" class="form-select form-select-sm">
+                            <option value="Principal">Principal</option>
+                            <option value="Temporal">Temporal</option>
+                            <option value="Apoyo">Apoyo</option>
+                        </select>
+                    </div>
+                    <div class="col-8 col-sm-9">
+                        <input type="date" name="fechaFin" class="form-control form-control-sm" title="Fecha fin (opcional)" />
+                    </div>
+                    <div class="col-4 col-sm-3">
+                        <button type="submit" class="btn btn-bmx-accent btn-sm w-100">Agregar</button>
+                    </div>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Departamento / Puesto</th>
+                                <th>Tipo</th>
+                                <th>Inicio</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var item in Model.EmpleadoDepartamentos)
+                        {
+                            <tr>
+                                <td class="small">@item.Departamento.Nombre — @item.Puesto.Nombre</td>
+                                <td class="small">@item.TipoAsignacion</td>
+                                <td class="small">@item.FechaInicio.ToString("yyyy-MM-dd")</td>
+                                <td class="text-end">
+                                    <form asp-controller="RelacionesCompuestas" asp-action="EliminarEmpleadoDepartamento" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="empleadoId" value="@item.EmpleadoId" />
+                                        <input type="hidden" name="departamentoId" value="@item.DepartamentoId" />
+                                        <input type="hidden" name="fechaInicio" value="@item.FechaInicio.ToString("yyyy-MM-dd")" />
+                                        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else if (Model.Entidad == "Producto")
+{
+    <div class="row g-3">
+        <div class="col-12 col-xl-6">
+            <div class="bmx-card p-3">
+                <h3 class="h6 fw-bold mb-3"><i class="bi bi-tags me-2 text-primary"></i>Categorías asignadas (ProductoCategoria)</h3>
+                <form asp-controller="RelacionesCompuestas" asp-action="AgregarProductoCategoria" method="post" class="row g-2 mb-3">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="productoId" value="@Model.EntidadId" />
+                    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                    <div class="col-8">
+                        <select name="categoriaProductoId" class="form-select form-select-sm" asp-items="Model.CategoriasSelect" required>
+                            <option value="">-- Categoría --</option>
+                        </select>
+                    </div>
+                    <div class="col-4">
+                        <button type="submit" class="btn btn-bmx-accent btn-sm w-100">Agregar</button>
+                    </div>
+                </form>
+
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Categoría</th>
+                            <th>Asignada</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var item in Model.ProductoCategorias)
+                    {
+                        <tr>
+                            <td class="small">@item.CategoriaProducto.CodigoCategoria - @item.CategoriaProducto.Nombre</td>
+                            <td class="small">@item.FechaAsignacion.ToString("yyyy-MM-dd")</td>
+                            <td class="text-end">
+                                <form asp-controller="RelacionesCompuestas" asp-action="EliminarProductoCategoria" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productoId" value="@item.ProductoId" />
+                                    <input type="hidden" name="categoriaProductoId" value="@item.CategoriaProductoId" />
+                                    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-6">
+            <div class="bmx-card p-3">
+                <h3 class="h6 fw-bold mb-3"><i class="bi bi-percent me-2 text-primary"></i>Impuestos del producto (ProductoImpuesto)</h3>
+                <form asp-controller="RelacionesCompuestas" asp-action="AgregarProductoImpuesto" method="post" class="row g-2 mb-3">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="productoId" value="@Model.EntidadId" />
+                    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                    <div class="col-12 col-sm-5">
+                        <select name="impuestoId" class="form-select form-select-sm" asp-items="Model.ImpuestosSelect" required>
+                            <option value="">-- Impuesto --</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <input type="date" name="fechaInicioVigencia" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-6 col-sm-4">
+                        <input type="date" name="fechaFinVigencia" class="form-control form-control-sm" title="Fin vigencia (opcional)" />
+                    </div>
+                    <div class="col-8 d-flex align-items-center">
+                        <div class="form-check mb-0">
+                            <input type="checkbox" name="esIncluidoEnPrecio" value="true" class="form-check-input" id="chkIncluidoPrecio" checked />
+                            <label class="form-check-label small" for="chkIncluidoPrecio">Incluido en precio</label>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <button type="submit" class="btn btn-bmx-accent btn-sm w-100">Agregar</button>
+                    </div>
+                </form>
+
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Impuesto</th>
+                            <th>Inicio</th>
+                            <th>Incluido</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var item in Model.ProductoImpuestos)
+                    {
+                        <tr>
+                            <td class="small">@item.Impuesto.CodigoImpuesto (@item.Impuesto.TasaPorcentaje.ToString("0.##")%)</td>
+                            <td class="small">@item.FechaInicioVigencia.ToString("yyyy-MM-dd")</td>
+                            <td>@(item.EsIncluidoEnPrecio ? "Sí" : "No")</td>
+                            <td class="text-end">
+                                <form asp-controller="RelacionesCompuestas" asp-action="EliminarProductoImpuesto" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productoId" value="@item.ProductoId" />
+                                    <input type="hidden" name="impuestoId" value="@item.ImpuestoId" />
+                                    <input type="hidden" name="fechaInicioVigencia" value="@item.FechaInicioVigencia.ToString("yyyy-MM-dd")" />
+                                    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else if (Model.Entidad == "Promocion")
+{
+    <div class="bmx-card p-3">
+        <h3 class="h6 fw-bold mb-3"><i class="bi bi-megaphone me-2 text-primary"></i>Productos incluidos en la promoción (ProductoPromocion)</h3>
+        <form asp-controller="RelacionesCompuestas" asp-action="AgregarProductoPromocion" method="post" class="row g-2 mb-3">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="promocionId" value="@Model.EntidadId" />
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+            <div class="col-12 col-sm-6">
+                <select name="productoId" class="form-select form-select-sm" asp-items="Model.ProductosSelect" required>
+                    <option value="">-- Producto --</option>
+                </select>
+            </div>
+            <div class="col-6 col-sm-3">
+                <input type="number" step="0.01" min="0" name="descuentoEspecifico" class="form-control form-control-sm" placeholder="Desc. específico" />
+            </div>
+            <div class="col-6 col-sm-3">
+                <button type="submit" class="btn btn-bmx-accent btn-sm w-100">Agregar</button>
+            </div>
+        </form>
+
+        <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Producto</th>
+                    <th>Descuento específico</th>
+                    <th>Alta</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model.ProductoPromociones)
+            {
+                <tr>
+                    <td class="small">@item.Producto.Sku - @item.Producto.Nombre</td>
+                    <td class="small">@(item.DescuentoEspecifico?.ToString("N2") ?? "—")</td>
+                    <td class="small">@item.FechaAlta.ToString("yyyy-MM-dd")</td>
+                    <td class="text-end">
+                        <form asp-controller="RelacionesCompuestas" asp-action="EliminarProductoPromocion" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="promocionId" value="@item.PromocionId" />
+                            <input type="hidden" name="productoId" value="@item.ProductoId" />
+                            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+else if (Model.Entidad == "UsuarioSistema")
+{
+    <div class="bmx-card p-3">
+        <h3 class="h6 fw-bold mb-3"><i class="bi bi-person-badge me-2 text-primary"></i>Roles asignados al usuario (UsuarioRol)</h3>
+        <form asp-controller="RelacionesCompuestas" asp-action="AgregarUsuarioRol" method="post" class="row g-2 mb-3">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="usuarioSistemaId" value="@Model.EntidadId" />
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+            <div class="col-12 col-sm-5">
+                <select name="rolSistemaId" class="form-select form-select-sm" asp-items="Model.RolesSelect" required>
+                    <option value="">-- Rol del sistema --</option>
+                </select>
+            </div>
+            <div class="col-6 col-sm-3">
+                <input type="datetime-local" name="fechaFin" class="form-control form-control-sm" title="Vigencia fin (opcional)" />
+            </div>
+            <div class="col-3 col-sm-2 d-flex align-items-center">
+                <div class="form-check mb-0">
+                    <input type="checkbox" name="activo" value="true" class="form-check-input" id="chkRolActivo" checked />
+                    <label class="form-check-label small" for="chkRolActivo">Activo</label>
+                </div>
+            </div>
+            <div class="col-3 col-sm-2">
+                <button type="submit" class="btn btn-bmx-accent btn-sm w-100">Asignar</button>
+            </div>
+        </form>
+
+        <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Rol</th>
+                    <th>Asignación</th>
+                    <th>Activo</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model.UsuarioRoles)
+            {
+                <tr>
+                    <td class="small">@item.RolSistema.CodigoRol - @item.RolSistema.NombreRol</td>
+                    <td class="small">@item.FechaAsignacion.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                    <td>@(item.Activo ? "Sí" : "No")</td>
+                    <td class="text-end">
+                        <form asp-controller="RelacionesCompuestas" asp-action="EliminarUsuarioRol" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="usuarioSistemaId" value="@item.UsuarioSistemaId" />
+                            <input type="hidden" name="rolSistemaId" value="@item.RolSistemaId" />
+                            <input type="hidden" name="fechaAsignacion" value="@item.FechaAsignacion.ToString("O")" />
+                            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+else if (Model.Entidad == "RolSistema")
+{
+    <div class="bmx-card p-3">
+        <h3 class="h6 fw-bold mb-3"><i class="bi bi-key me-2 text-primary"></i>Permisos asignados al rol (RolPermiso)</h3>
+        <form asp-controller="RelacionesCompuestas" asp-action="AgregarRolPermiso" method="post" class="row g-2 mb-3">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="rolSistemaId" value="@Model.EntidadId" />
+            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+            <div class="col-9">
+                <select name="permisoSistemaId" class="form-select form-select-sm" asp-items="Model.PermisosSelect" required>
+                    <option value="">-- Permiso --</option>
+                </select>
+            </div>
+            <div class="col-3">
+                <button type="submit" class="btn btn-bmx-accent btn-sm w-100">Asignar</button>
+            </div>
+        </form>
+
+        <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Módulo</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model.RolPermisos)
+            {
+                <tr>
+                    <td class="small"><code>@item.PermisoSistema.CodigoPermiso</code></td>
+                    <td class="small">@item.PermisoSistema.NombrePermiso</td>
+                    <td class="small">@item.PermisoSistema.Modulo</td>
+                    <td class="text-end">
+                        <form asp-controller="RelacionesCompuestas" asp-action="EliminarRolPermiso" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="rolSistemaId" value="@item.RolSistemaId" />
+                            <input type="hidden" name="permisoSistemaId" value="@item.PermisoSistemaId" />
+                            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

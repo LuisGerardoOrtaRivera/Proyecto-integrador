@@ -1,0 +1,140 @@
+@using BodegaPagina.Services
+@using Microsoft.AspNetCore.Mvc.Controllers
+@using Microsoft.AspNetCore.Mvc.Infrastructure
+@inject IActionDescriptorCollectionProvider ActionDescriptorProvider
+@{
+    var prefix = (ViewData["MenuPrefix"] as string) ?? "side";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    var esAdmin = User.IsInRole("ADMIN");
+
+    var controladoresDisponibles = ActionDescriptorProvider.ActionDescriptors.Items
+        .OfType<ControllerActionDescriptor>()
+        .Select(d => d.ControllerName)
+        .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    string ResolverRuta(string controller, string action = "Index", string? nombreTabla = null)
+    {
+        if (controladoresDisponibles.Contains(controller))
+        {
+            return Url.Action(action, controller) ?? "#";
+        }
+        return Url.Action("ModuloPendiente", "Home", new { tabla = nombreTabla ?? controller }) ?? "#";
+    }
+}
+
+<div class="bmx-sidebar-body d-flex flex-column h-100">
+    <div class="bmx-brand-box d-flex align-items-center justify-content-between">
+        <a asp-controller="Home" asp-action="Index" class="text-decoration-none d-flex align-items-center">
+            <img src="~/img/bodegamax-logo.svg" alt="Bodegamax" height="36" />
+        </a>
+    </div>
+
+    <div class="flex-grow-1 overflow-auto pb-4">
+        <div class="bmx-nav-section-title">Operación Bodegamax</div>
+        <nav class="nav flex-column">
+            <a class="bmx-nav-link @(currentController == "Home" && currentAction == "Index" ? "active" : "")"
+               asp-controller="Home" asp-action="Index">
+                <i class="bi bi-speedometer2"></i>
+                <span>Dashboard</span>
+            </a>
+            <a class="bmx-nav-link @(currentController == "Pos" ? "active" : "")"
+               href="@ResolverRuta("Pos", "Index", "Punto de Venta (Fase 3)")">
+                <i class="bi bi-cart4"></i>
+                <span>Punto de Venta (POS)</span>
+            </a>
+            <a class="bmx-nav-link @(currentController == "TurnosCaja" ? "active" : "")"
+               href="@ResolverRuta("TurnosCaja", "Index", "Turnos de Caja (Fase 3)")">
+                <i class="bi bi-cash-stack"></i>
+                <span>Turnos de Caja</span>
+            </a>
+            <a class="bmx-nav-link @(currentController == "InventarioOperacion" ? "active" : "")"
+               href="@ResolverRuta("InventarioOperacion", "Index", "Inventario por Sucursal (Fase 3)")">
+                <i class="bi bi-boxes"></i>
+                <span>Inventario</span>
+            </a>
+            <a class="bmx-nav-link @(currentController == "CatalogoProductos" ? "active" : "")"
+               href="@ResolverRuta("CatalogoProductos", "Index", "Catálogo de Productos (Fase 3)")">
+                <i class="bi bi-upc-scan"></i>
+                <span>Catálogo de Productos</span>
+            </a>
+            <a class="bmx-nav-link @(currentController == "Operacion" ? "active" : "")"
+               href="@ResolverRuta("Operacion", "Index", "Pedidos, Entregas e Incidencias (Fase 3)")">
+                <i class="bi bi-truck"></i>
+                <span>Pedidos e Incidencias</span>
+            </a>
+            @if (esAdmin)
+            {
+                <a class="bmx-nav-link @(currentController == "Administracion" ? "active" : "")"
+                   href="@ResolverRuta("Administracion", "Index", "Administración y Seguridad (Fase 3)")">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Seguridad y Auditoría</span>
+                </a>
+                <a class="bmx-nav-link @(currentController == "Home" && currentAction == "SoloAdmin" ? "active" : "")"
+                   asp-controller="Home" asp-action="SoloAdmin">
+                    <i class="bi bi-key"></i>
+                    <span>Verificación Rol Admin</span>
+                </a>
+            }
+        </nav>
+
+        @if (esAdmin)
+        {
+            <div class="bmx-nav-section-title mt-2 d-flex justify-content-between align-items-center">
+                <span>Catálogos CRUD (93 tablas)</span>
+                <span class="badge bg-secondary bg-opacity-50">Admin</span>
+            </div>
+
+            <div class="px-3 mb-2">
+                <input type="search"
+                       class="form-control form-control-sm bmx-sidebar-search"
+                       placeholder="Filtrar tablas por nombre..."
+                       data-bmx-menu-filter />
+            </div>
+
+            <div class="accordion accordion-flush bmx-accordion" id="@($"{prefix}-modulos-accordion")">
+                @foreach (var modulo in ModuloMenuCatalogo.Modulos)
+                {
+                    var moduloActivo = modulo.Tablas.Any(t => string.Equals(t.Controlador, currentController, StringComparison.OrdinalIgnoreCase));
+                    var collapseId = $"{prefix}-mod-{modulo.Id}";
+
+                    <div class="accordion-item" data-bmx-module="@modulo.Id">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button @(moduloActivo ? "" : "collapsed")"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#@collapseId"
+                                    aria-expanded="@(moduloActivo ? "true" : "false")"
+                                    aria-controls="@collapseId">
+                                <i class="bi @modulo.IconoBootstrap text-warning"></i>
+                                <span class="flex-grow-1 text-truncate">@modulo.Titulo</span>
+                                <span class="badge rounded-pill bg-light bg-opacity-10 text-light ms-1">@modulo.Tablas.Count</span>
+                            </button>
+                        </h2>
+                        <div id="@collapseId"
+                             class="accordion-collapse collapse @(moduloActivo ? "show" : "")"
+                             data-bs-parent="#@($"{prefix}-modulos-accordion")">
+                            <div class="accordion-body">
+                                @foreach (var tabla in modulo.Tablas)
+                                {
+                                    var esTablaActiva = string.Equals(tabla.Controlador, currentController, StringComparison.OrdinalIgnoreCase);
+                                    <a class="bmx-sub-link @(esTablaActiva ? "active" : "")"
+                                       data-bmx-table="@tabla.NombreTabla"
+                                       href="@ResolverRuta(tabla.Controlador, "Index", tabla.NombreTabla)">
+                                        @tabla.Etiqueta
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="px-3 mt-2">
+                <small class="text-secondary d-block" style="font-size: 0.72rem;">
+                    Las 7 tablas con llave compuesta se administran dentro de su entidad principal (Empleado, Producto, Promoción, Usuario y Rol).
+                </small>
+            </div>
+        }
+    </div>
+</div>

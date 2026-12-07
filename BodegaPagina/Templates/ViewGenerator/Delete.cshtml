@@ -1,0 +1,78 @@
+@inherits Microsoft.VisualStudio.Web.CodeGeneration.Templating.RazorTemplateBase
+@using Microsoft.VisualStudio.Web.CodeGeneration.EntityFrameworkCore
+@using System.Collections.Generic
+@using System.Linq
+@@using BodegaPagina.Services
+@@model @Model.ViewDataTypeName
+
+@{
+    var nombreCorto = Model.ViewDataTypeShortName;
+    if (Model.IsLayoutPageSelected)
+    {
+@:@@{
+    @:ViewData["Title"] = "Eliminar - @nombreCorto";
+        if (!string.IsNullOrEmpty(Model.LayoutPageFile))
+        {
+    @:Layout = "@Model.LayoutPageFile";
+        }
+@:}
+    }
+    Dictionary<string, IPropertyMetadata> propertyLookup = ((IModelMetadata)Model.ModelMetadata).Properties.ToDictionary(x => x.PropertyName, x => x);
+    Dictionary<string, INavigationMetadata> navigationLookup = ((IModelMetadata)Model.ModelMetadata).Navigations.ToDictionary(x => x.AssociationPropertyName, x => x);
+}
+
+<div class="bmx-card p-3 p-md-4 border-danger border-opacity-50">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+            <h2 class="h5 fw-bold text-danger mb-0">Eliminar registro: @@CatalogoDisplay.Etiqueta("@nombreCorto")</h2>
+            <small class="text-muted">¿Estás seguro de que deseas eliminar este elemento?</small>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Volver al listado
+        </a>
+    </div>
+
+    <dl class="row mb-4">
+@{
+    foreach (var item in Model.ModelMetadata.ModelType.GetProperties())
+    {
+        if (propertyLookup.TryGetValue(item.Name, out IPropertyMetadata property)
+            && property.Scaffold && !property.IsForeignKey && !property.IsPrimaryKey)
+        {
+        <dt class="col-sm-3 text-muted small">
+            @@CatalogoDisplay.Etiqueta("@property.PropertyName")
+        </dt>
+        <dd class="col-sm-9">
+            @@Html.DisplayFor(model => model.@property.PropertyName)
+        </dd>
+        }
+        else if (navigationLookup.TryGetValue(item.Name, out INavigationMetadata navigation))
+        {
+        <dt class="col-sm-3 text-muted small">
+            @@CatalogoDisplay.Etiqueta("@navigation.AssociationPropertyName")
+        </dt>
+        <dd class="col-sm-9">
+            @@CatalogoDisplay.Texto(Model?.@navigation.AssociationPropertyName)
+        </dd>
+        }
+    }
+}
+    </dl>
+
+    <form asp-action="Delete" method="post" class="d-flex gap-2">
+        @@Html.AntiForgeryToken()
+@{
+    foreach (var property in Model.ModelMetadata.Properties)
+    {
+        if (property.IsPrimaryKey)
+        {
+        @:<input type="hidden" asp-for="@property.PropertyName" />
+        }
+    }
+}
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash me-1"></i>Confirmar eliminación
+        </button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+    </form>
+</div>

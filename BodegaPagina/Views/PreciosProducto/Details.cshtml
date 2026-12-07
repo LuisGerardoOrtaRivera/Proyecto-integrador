@@ -1,0 +1,82 @@
+@using BodegaPagina.Services
+@model BodegaPagina.Models.PrecioProducto
+
+@{
+    ViewData["Title"] = "Detalles - PrecioProducto";
+}
+
+<div class="bmx-card p-3 p-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+            <h2 class="h5 fw-bold mb-0">Detalles: @CatalogoDisplay.Etiqueta("PrecioProducto")</h2>
+            <small class="text-muted">Registro #@Model?.PrecioProductoId</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model?.PrecioProductoId" class="btn btn-bmx-navy btn-sm">
+                <i class="bi bi-pencil me-1"></i>Editar
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Volver al listado
+            </a>
+        </div>
+    </div>
+
+    <dl class="row mb-0">
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Precio")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Precio)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("PrecioAnterior")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.PrecioAnterior)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("VigenciaInicio")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.VigenciaInicio)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("VigenciaFin")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.VigenciaFin)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("EsPrecioPorPeso")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.EsPrecioPorPeso)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Activo")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Activo)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("FechaActualizacion")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.FechaActualizacion)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("ListaPrecio")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.ListaPrecio)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Producto")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.Producto)
+        </dd>
+    </dl>
+</div>
+
+

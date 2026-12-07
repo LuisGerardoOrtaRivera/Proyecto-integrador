@@ -1,0 +1,132 @@
+@model BodegaPagina.ViewModels.CatalogoProductoDetalleViewModel
+@{
+    ViewData["Title"] = "Detalle del producto";
+}
+
+<div class="container-fluid px-0">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <div class="small text-muted">Catálogo de productos</div>
+            <h1 class="h3 mb-1">@Model.Nombre</h1>
+            <p class="text-muted mb-0">SKU: <strong>@Model.Sku</strong></p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-primary">Volver al catálogo</a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.AvisoPrecio))
+    {
+        <div class="alert alert-warning" role="alert">@Model.AvisoPrecio</div>
+    }
+
+    <div class="row g-4">
+        <div class="col-12 col-xl-7">
+            <section class="card shadow-sm h-100" aria-labelledby="datos-producto">
+                <div class="card-header bg-white"><h2 id="datos-producto" class="h5 mb-0">Información del producto</h2></div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Marca</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Marca) ? "—" : Model.Marca)</dd>
+                        <dt class="col-sm-4">Categorías</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.Categorias.Count > 0)
+                            {
+                                @string.Join(", ", Model.Categorias)
+                            }
+                            else
+                            {
+                                <span class="text-muted">Sin categoría registrada</span>
+                            }
+                        </dd>
+                        <dt class="col-sm-4">Subcategoría</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.NombreSubcategoria) ? "—" : Model.NombreSubcategoria)</dd>
+                        <dt class="col-sm-4">Unidad de medida</dt>
+                        <dd class="col-sm-8">@Model.UnidadMedida (@Model.AbreviaturaUnidad)</dd>
+                        <dt class="col-sm-4">Estado</dt>
+                        <dd class="col-sm-8"><span class="badge text-bg-light border">@Model.Estado</span></dd>
+                        <dt class="col-sm-4">Descripción</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Descripcion) ? "—" : Model.Descripcion)</dd>
+                        <dt class="col-sm-4">Control de inventario</dt>
+                        <dd class="col-sm-8">@(Model.ControlaInventario ? "Sí" : "No")</dd>
+                        <dt class="col-sm-4">Pesable</dt>
+                        <dd class="col-sm-8">@(Model.EsPesable ? "Sí" : "No")</dd>
+                        <dt class="col-sm-4">Permite venta fraccionada</dt>
+                        <dd class="col-sm-8">@(Model.PermiteVentaFraccionada ? "Sí" : "No")</dd>
+                        <dt class="col-sm-4">Días de vida útil</dt>
+                        <dd class="col-sm-8">@(Model.DiasVidaUtil?.ToString() ?? "—")</dd>
+                    </dl>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-12 col-xl-5">
+            <section class="card shadow-sm h-100" aria-labelledby="precio-impuestos">
+                <div class="card-header bg-white"><h2 id="precio-impuestos" class="h5 mb-0">Precio e impuestos vigentes</h2></div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <div class="small text-muted">@(!string.IsNullOrWhiteSpace(Model.ListaGeneralEtiqueta) ? Model.ListaGeneralEtiqueta : "Lista GENERAL")</div>
+                        @if (Model.PrecioVigente.HasValue)
+                        {
+                            <div class="display-6">@Model.PrecioVigente.Value.ToString("N2") <span class="fs-5">@Model.Moneda</span></div>
+                            @if (Model.EsPrecioPorPeso == true)
+                            {
+                                <div class="text-muted">Precio por peso</div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-muted">Sin precio vigente registrado.</div>
+                        }
+                    </div>
+                    <h3 class="h6">Impuesto(s)</h3>
+                    @if (Model.Impuestos.Count == 0)
+                    {
+                        <p class="text-muted mb-0">Sin impuesto vigente registrado.</p>
+                    }
+                    else
+                    {
+                        <ul class="list-group list-group-flush">
+                            @foreach (var impuesto in Model.Impuestos)
+                            {
+                                <li class="list-group-item px-0 d-flex justify-content-between gap-3">
+                                    <span>@impuesto.Nombre <small class="text-muted">(@impuesto.CodigoImpuesto)</small></span>
+                                    <span class="text-nowrap">@impuesto.TasaPorcentaje.ToString("N2")% · @(impuesto.EsIncluidoEnPrecio ? "incluido" : "adicional")</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </section>
+        </div>
+
+        <div class="col-12">
+            <section class="card shadow-sm" aria-labelledby="codigos-barras">
+                <div class="card-header bg-white"><h2 id="codigos-barras" class="h5 mb-0">Códigos de barras vigentes</h2></div>
+                <div class="card-body">
+                    @if (Model.CodigosBarras.Count == 0)
+                    {
+                        <p class="text-muted mb-0">No hay códigos de barras vigentes registrados.</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead><tr><th scope="col">Código</th><th scope="col">Tipo</th><th scope="col">Vigente desde</th><th scope="col">Vigente hasta</th></tr></thead>
+                                <tbody>
+                                    @foreach (var codigo in Model.CodigosBarras)
+                                    {
+                                        <tr>
+                                            <td class="fw-semibold">@codigo.CodigoBarras</td>
+                                            <td>@codigo.TipoCodigo</td>
+                                            <td>@codigo.FechaInicioVigencia.ToString("dd/MM/yyyy")</td>
+                                            <td>@(codigo.FechaFinVigencia?.ToString("dd/MM/yyyy") ?? "Sin fecha de fin")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </section>
+        </div>
+    </div>
+</div>

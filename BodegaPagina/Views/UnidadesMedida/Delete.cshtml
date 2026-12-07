@@ -1,0 +1,72 @@
+@using BodegaPagina.Services
+@model BodegaPagina.Models.UnidadMedida
+
+@{
+    ViewData["Title"] = "Eliminar - UnidadMedida";
+}
+
+<div class="bmx-card p-3 p-md-4 border-danger border-opacity-50">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+            <h2 class="h5 fw-bold text-danger mb-0">Eliminar registro: @CatalogoDisplay.Etiqueta("UnidadMedida")</h2>
+            <small class="text-muted">¿Estás seguro de que deseas eliminar este elemento?</small>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Volver al listado
+        </a>
+    </div>
+
+    <dl class="row mb-4">
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("CodigoUnidad")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.CodigoUnidad)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Nombre")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Nombre)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Abreviatura")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Abreviatura)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("TipoMagnitud")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.TipoMagnitud)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("EsUnidadBase")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.EsUnidadBase)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("FactorConversionBase")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.FactorConversionBase)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Activa")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Activa)
+        </dd>
+    </dl>
+
+    <form asp-action="Delete" method="post" class="d-flex gap-2">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="UnidadMedidaId" />
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash me-1"></i>Confirmar eliminación
+        </button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+    </form>
+</div>

@@ -1,0 +1,132 @@
+@model BodegaPagina.ViewModels.PedidoDetalleViewModel
+@{
+    ViewData["Title"] = $"Pedido {Model.NumeroPedido}";
+}
+
+<div class="container-fluid px-0">
+    <div class="mb-4">
+        <a asp-action="Index" class="small text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Volver a pedidos</a>
+        <div class="d-flex flex-column flex-md-row justify-content-between gap-2 mt-2">
+            <div>
+                <h1 class="h3 mb-1">Pedido @Model.NumeroPedido</h1>
+                <p class="text-muted mb-0">Detalle e historial de cambios de estado.</p>
+            </div>
+            <span class="badge align-self-start fs-6 @(Model.EstadoActualActivo ? "text-bg-primary" : "text-bg-secondary")">@Model.CodigoEstado · @Model.NombreEstado</span>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-xl-8">
+            <section class="card shadow-sm h-100" aria-labelledby="datos-pedido">
+                <div class="card-header bg-white"><h2 id="datos-pedido" class="h5 mb-0">Datos del pedido</h2></div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Cliente</dt><dd class="col-sm-8">@Model.Cliente <span class="text-muted">(@Model.CodigoCliente)</span></dd>
+                        <dt class="col-sm-4">Sucursal</dt><dd class="col-sm-8">@Model.Sucursal</dd>
+                        <dt class="col-sm-4">Dirección de entrega</dt><dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.DireccionEntrega) ? "—" : Model.DireccionEntrega)</dd>
+                        <dt class="col-sm-4">Fecha del pedido (UTC)</dt><dd class="col-sm-8">@Model.FechaPedido.ToString("yyyy-MM-dd HH:mm")</dd>
+                        <dt class="col-sm-4">Entrega programada (UTC)</dt><dd class="col-sm-8">@(Model.FechaProgramadaEntrega?.ToString("yyyy-MM-dd HH:mm") ?? "Sin fecha programada")</dd>
+                        <dt class="col-sm-4">Canal</dt><dd class="col-sm-8">@Model.CanalPedido</dd>
+                        <dt class="col-sm-4">Moneda</dt><dd class="col-sm-8">@Model.Moneda</dd>
+                        @if (!string.IsNullOrWhiteSpace(Model.Observaciones))
+                        {
+                            <dt class="col-sm-4">Observaciones</dt><dd class="col-sm-8">@Model.Observaciones</dd>
+                        }
+                    </dl>
+                </div>
+            </section>
+        </div>
+        <div class="col-12 col-xl-4">
+            <section class="card shadow-sm h-100" aria-labelledby="cambiar-estado-pedido">
+                <div class="card-header bg-white"><h2 id="cambiar-estado-pedido" class="h5 mb-0">Cambiar estado</h2></div>
+                <div class="card-body">
+                    <p class="small text-muted">Solo se ofrecen estados existentes y activos en <code>EstadoPedido</code>. El cambio se registra en el historial.</p>
+                    @if (Model.EstadosDisponibles.Any(e => !e.Disabled))
+                    {
+                        <form asp-action="CambiarEstadoPedido" method="post">
+                            <input type="hidden" name="id" value="@Model.PedidoId" />
+                            <div class="mb-3">
+                                <label asp-for="EstadoDestinoId" class="form-label">Nuevo estado</label>
+                                <select asp-for="EstadoDestinoId" asp-items="Model.EstadosDisponibles" class="form-select"></select>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="ComentarioCambio" class="form-label">Comentario opcional</label>
+                                <textarea asp-for="ComentarioCambio" class="form-control" rows="3" maxlength="500" placeholder="Motivo o nota para el historial"></textarea>
+                                <span asp-validation-for="ComentarioCambio" class="text-danger small"></span>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Guardar cambio</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning mb-0">No hay estados activos disponibles para cambiar este pedido.</div>
+                    }
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <section class="card shadow-sm mb-4" aria-labelledby="lineas-pedido">
+        <div class="card-header bg-white"><h2 id="lineas-pedido" class="h5 mb-0">Productos del pedido</h2></div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light"><tr><th>Línea</th><th>SKU</th><th>Producto</th><th>Cantidad</th><th>Unidad</th><th class="text-end">Precio unitario</th><th class="text-end">Descuento</th><th class="text-end">Impuesto</th><th class="text-end">Total línea</th></tr></thead>
+                    <tbody>
+                    @if (Model.Detalles.Count == 0)
+                    {
+                        <tr><td colspan="9" class="text-center text-muted py-4">El pedido no tiene líneas de detalle.</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var linea in Model.Detalles)
+                        {
+                            <tr>
+                                <td>@linea.NumeroLinea</td><td class="fw-semibold">@linea.Sku</td><td>@linea.Producto</td>
+                                <td>@linea.Cantidad.ToString("N2")</td><td>@linea.Unidad</td>
+                                <td class="text-end">@linea.PrecioUnitario.ToString("N2")</td>
+                                <td class="text-end">@linea.DescuentoImporte.ToString("N2")</td>
+                                <td class="text-end">@linea.ImpuestoImporte.ToString("N2")</td>
+                                <td class="text-end fw-semibold">@linea.TotalLinea.ToString("N2")</td>
+                            </tr>
+                        }
+                    }
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr><th colspan="8" class="text-end">Subtotal</th><td class="text-end">@Model.Subtotal.ToString("N2") @Model.Moneda</td></tr>
+                        <tr><th colspan="8" class="text-end">Descuento</th><td class="text-end">@Model.DescuentoTotal.ToString("N2") @Model.Moneda</td></tr>
+                        <tr><th colspan="8" class="text-end">Impuestos</th><td class="text-end">@Model.ImpuestoTotal.ToString("N2") @Model.Moneda</td></tr>
+                        <tr><th colspan="8" class="text-end">Total</th><td class="text-end fw-bold">@Model.Total.ToString("N2") @Model.Moneda</td></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="card shadow-sm" aria-labelledby="historial-pedido">
+        <div class="card-header bg-white d-flex justify-content-between gap-2">
+            <h2 id="historial-pedido" class="h5 mb-0">Historial de estados</h2>
+            <span class="small text-muted">@Model.Historial.Count registro(s)</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light"><tr><th>Fecha y hora (UTC)</th><th>Estado anterior</th><th>Estado nuevo</th><th>Usuario</th><th>Comentario</th></tr></thead>
+                    <tbody>
+                    @if (Model.Historial.Count == 0)
+                    {
+                        <tr><td colspan="5" class="text-center text-muted py-4">No hay historial de cambios para este pedido.</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var evento in Model.Historial)
+                        {
+                            <tr><td class="text-nowrap">@evento.FechaCambio.ToString("yyyy-MM-dd HH:mm:ss")</td><td>@evento.EstadoAnterior</td><td class="fw-semibold">@evento.EstadoNuevo</td><td>@evento.Usuario</td><td>@(evento.Comentario ?? "—")</td></tr>
+                        }
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>

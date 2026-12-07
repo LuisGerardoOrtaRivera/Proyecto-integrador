@@ -1,0 +1,103 @@
+@using BodegaPagina.Services
+@model BodegaPagina.Models.Pedido
+
+@{
+    ViewData["Title"] = "Nuevo - Pedido";
+}
+
+<div class="bmx-card p-3 p-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <h2 class="h5 fw-bold mb-0">Nuevo registro: @CatalogoDisplay.Etiqueta("Pedido")</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Volver al listado
+        </a>
+    </div>
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <label asp-for="NumeroPedido" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("NumeroPedido")</label>
+                <input asp-for="NumeroPedido" class="form-control" />
+                <span asp-validation-for="NumeroPedido" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="ClienteId" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("ClienteId")</label>
+                <select asp-for="ClienteId" class="form-select" asp-items="ViewBag.ClienteId">
+                    <option value="">-- Seleccione una opción --</option>
+                </select>
+                <span asp-validation-for="ClienteId" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="SucursalId" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("SucursalId")</label>
+                <select asp-for="SucursalId" class="form-select" asp-items="ViewBag.SucursalId">
+                    <option value="">-- Seleccione una opción --</option>
+                </select>
+                <span asp-validation-for="SucursalId" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="DireccionId" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("DireccionId")</label>
+                <select asp-for="DireccionId" class="form-select" asp-items="ViewBag.DireccionId">
+                    <option value="">-- Seleccione una opción --</option>
+                </select>
+                <span asp-validation-for="DireccionId" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="VentaId" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("VentaId")</label>
+                <select asp-for="VentaId" class="form-select" asp-items="ViewBag.VentaId">
+                    <option value="">-- Ninguno (opcional) --</option>
+                </select>
+                <span asp-validation-for="VentaId" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="EstadoPedidoId" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("EstadoPedidoId")</label>
+                <select asp-for="EstadoPedidoId" class="form-select" asp-items="ViewBag.EstadoPedidoId">
+                    <option value="">-- Seleccione una opción --</option>
+                </select>
+                <span asp-validation-for="EstadoPedidoId" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="FechaProgramadaEntrega" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("FechaProgramadaEntrega")</label>
+                <input asp-for="FechaProgramadaEntrega" class="form-control" />
+                <span asp-validation-for="FechaProgramadaEntrega" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="Subtotal" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("Subtotal")</label>
+                <input asp-for="Subtotal" class="form-control" />
+                <span asp-validation-for="Subtotal" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="DescuentoTotal" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("DescuentoTotal")</label>
+                <input asp-for="DescuentoTotal" class="form-control" />
+                <span asp-validation-for="DescuentoTotal" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="ImpuestoTotal" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("ImpuestoTotal")</label>
+                <input asp-for="ImpuestoTotal" class="form-control" />
+                <span asp-validation-for="ImpuestoTotal" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="Total" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("Total")</label>
+                <input asp-for="Total" class="form-control" />
+                <span asp-validation-for="Total" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Observaciones" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("Observaciones")</label>
+                <textarea asp-for="Observaciones" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="Observaciones" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-bmx-accent">
+                <i class="bi bi-check-lg me-1"></i>Guardar
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

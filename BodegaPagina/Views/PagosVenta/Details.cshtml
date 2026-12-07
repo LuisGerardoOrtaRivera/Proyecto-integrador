@@ -1,0 +1,70 @@
+@using BodegaPagina.Services
+@model BodegaPagina.Models.PagoVenta
+
+@{
+    ViewData["Title"] = "Detalles - PagoVenta";
+}
+
+<div class="bmx-card p-3 p-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+            <h2 class="h5 fw-bold mb-0">Detalles: @CatalogoDisplay.Etiqueta("PagoVenta")</h2>
+            <small class="text-muted">Registro #@Model?.PagoVentaId</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model?.PagoVentaId" class="btn btn-bmx-navy btn-sm">
+                <i class="bi bi-pencil me-1"></i>Editar
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Volver al listado
+            </a>
+        </div>
+    </div>
+
+    <dl class="row mb-0">
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("FechaHoraPago")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.FechaHoraPago)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Importe")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Importe)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("ReferenciaTransaccion")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.ReferenciaTransaccion)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("EstadoPago")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.EstadoPago)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("MetodoPago")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.MetodoPago)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("TerminalPago")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.TerminalPago)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Venta")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.Venta)
+        </dd>
+    </dl>
+</div>
+
+

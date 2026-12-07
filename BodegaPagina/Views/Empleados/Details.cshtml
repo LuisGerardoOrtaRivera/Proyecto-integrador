@@ -1,0 +1,106 @@
+@using BodegaPagina.Services
+@model BodegaPagina.Models.Empleado
+
+@{
+    ViewData["Title"] = "Detalles - Empleado";
+}
+
+<div class="bmx-card p-3 p-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+            <h2 class="h5 fw-bold mb-0">Detalles: @CatalogoDisplay.Etiqueta("Empleado")</h2>
+            <small class="text-muted">Registro #@Model?.EmpleadoId</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model?.EmpleadoId" class="btn btn-bmx-navy btn-sm">
+                <i class="bi bi-pencil me-1"></i>Editar
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Volver al listado
+            </a>
+        </div>
+    </div>
+
+    <dl class="row mb-0">
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("NumeroEmpleado")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.NumeroEmpleado)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Nombres")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Nombres)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("ApellidoPaterno")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.ApellidoPaterno)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("ApellidoMaterno")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.ApellidoMaterno)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("CorreoCorporativo")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.CorreoCorporativo)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Telefono")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Telefono)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("FechaContratacion")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.FechaContratacion)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("FechaBaja")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.FechaBaja)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("EstadoLaboral")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.EstadoLaboral)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("FechaAlta")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.FechaAlta)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Empresa")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.Empresa)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("JefeEmpleado")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.JefeEmpleado)
+        </dd>
+    </dl>
+</div>
+
+    @if (Model is not null)
+    {
+    <div class="mt-4">
+        @await Component.InvokeAsync("RelacionesCompuestas", new { entidad = "Empleado", id = Model.EmpleadoId })
+    </div>
+    }
+

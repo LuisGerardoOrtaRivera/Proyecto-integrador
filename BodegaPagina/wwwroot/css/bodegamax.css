@@ -1,0 +1,210 @@
+:root {
+    --bmx-navy: #0f2942;
+    --bmx-navy-dark: #091b2d;
+    --bmx-navy-soft: #183b5c;
+    --bmx-accent: #f97316;
+    --bmx-accent-hover: #ea580c;
+    --bmx-bg: #f4f6f9;
+    --bmx-sidebar-width: 290px;
+}
+
+body {
+    background-color: var(--bmx-bg);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #1e293b;
+}
+
+.bmx-shell {
+    min-height: 100vh;
+    display: flex;
+}
+
+.bmx-sidebar {
+    width: var(--bmx-sidebar-width);
+    background: linear-gradient(180deg, var(--bmx-navy) 0%, var(--bmx-navy-dark) 100%);
+    color: #e2e8f0;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+@media (min-width: 992px) {
+    .bmx-sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+    }
+}
+
+.bmx-sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.bmx-sidebar::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+}
+
+.bmx-brand-box {
+    padding: 1rem 1.1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.bmx-nav-section-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #94a3b8;
+    padding: 0.85rem 1rem 0.35rem;
+}
+
+.bmx-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.55rem 1rem;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.9rem;
+    border-left: 3px solid transparent;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.bmx-nav-link:hover,
+.bmx-nav-link:focus {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.bmx-nav-link.active {
+    background-color: rgba(249, 115, 22, 0.16);
+    color: #ffffff;
+    border-left-color: var(--bmx-accent);
+    font-weight: 600;
+}
+
+.bmx-accordion .accordion-item {
+    background-color: transparent;
+    border: none;
+}
+
+.bmx-accordion .accordion-button {
+    background-color: transparent;
+    color: #e2e8f0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.55rem 1rem;
+    box-shadow: none;
+    gap: 0.5rem;
+}
+
+.bmx-accordion .accordion-button::after {
+    filter: invert(1) brightness(1.5);
+    transform: scale(0.8);
+}
+
+.bmx-accordion .accordion-button:not(.collapsed) {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: #ffffff;
+}
+
+.bmx-accordion .accordion-body {
+    padding: 0.15rem 0 0.45rem 0.5rem;
+    background-color: rgba(0, 0, 0, 0.14);
+}
+
+.bmx-sub-link {
+    display: block;
+    padding: 0.35rem 0.9rem 0.35rem 1.85rem;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.82rem;
+    border-radius: 0.25rem;
+}
+
+.bmx-sub-link:hover,
+.bmx-sub-link.active {
+    color: #ffffff;
+    background-color: rgba(249, 115, 22, 0.22);
+}
+
+.bmx-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.bmx-topbar {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0.65rem 1.25rem;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.bmx-content {
+    flex: 1;
+    padding: 1.25rem;
+}
+
+.bmx-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px rgba(15, 41, 66, 0.05);
+}
+
+.btn-bmx-accent {
+    background-color: var(--bmx-accent);
+    border-color: var(--bmx-accent);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.btn-bmx-accent:hover,
+.btn-bmx-accent:focus {
+    background-color: var(--bmx-accent-hover);
+    border-color: var(--bmx-accent-hover);
+    color: #ffffff;
+}
+
+.btn-bmx-navy {
+    background-color: var(--bmx-navy);
+    border-color: var(--bmx-navy);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.btn-bmx-navy:hover,
+.btn-bmx-navy:focus {
+    background-color: var(--bmx-navy-soft);
+    border-color: var(--bmx-navy-soft);
+    color: #ffffff;
+}
+
+.bmx-login-bg {
+    min-height: 100vh;
+    background: radial-gradient(circle at top right, #1e4b75 0%, var(--bmx-navy) 55%, var(--bmx-navy-dark) 100%);
+}
+
+.bmx-sidebar-search {
+    background-color: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    font-size: 0.82rem;
+}
+
+.bmx-sidebar-search::placeholder {
+    color: #94a3b8;
+}
+
+.bmx-sidebar-search:focus {
+    background-color: rgba(255, 255, 255, 0.16);
+    border-color: var(--bmx-accent);
+    color: #ffffff;
+    box-shadow: none;
+}

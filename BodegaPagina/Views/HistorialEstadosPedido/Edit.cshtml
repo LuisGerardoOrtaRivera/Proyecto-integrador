@@ -1,0 +1,74 @@
+@using BodegaPagina.Services
+@model BodegaPagina.Models.HistorialEstadoPedido
+
+@{
+    ViewData["Title"] = "Editar - HistorialEstadoPedido";
+}
+
+<div class="bmx-card p-3 p-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <h2 class="h5 fw-bold mb-0">Editar: @CatalogoDisplay.Etiqueta("HistorialEstadoPedido")</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Volver al listado
+        </a>
+    </div>
+
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+        <div class="row g-3">
+            <input type="hidden" asp-for="HistorialEstadoPedidoId" />
+            <div class="col-12 col-md-6">
+                <label asp-for="PedidoId" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("PedidoId")</label>
+                <select asp-for="PedidoId" class="form-select" asp-items="ViewBag.PedidoId">
+                    <option value="">-- Seleccione una opción --</option>
+                </select>
+                <span asp-validation-for="PedidoId" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="EstadoPedidoAnteriorId" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("EstadoPedidoAnteriorId")</label>
+                <select asp-for="EstadoPedidoAnteriorId" class="form-select" asp-items="ViewBag.EstadoPedidoAnteriorId">
+                    <option value="">-- Ninguno (opcional) --</option>
+                </select>
+                <span asp-validation-for="EstadoPedidoAnteriorId" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="EstadoPedidoId" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("EstadoPedidoId")</label>
+                <select asp-for="EstadoPedidoId" class="form-select" asp-items="ViewBag.EstadoPedidoId">
+                    <option value="">-- Seleccione una opción --</option>
+                </select>
+                <span asp-validation-for="EstadoPedidoId" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="FechaCambio" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("FechaCambio")</label>
+                <input asp-for="FechaCambio" class="form-control" />
+                <span asp-validation-for="FechaCambio" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="UsuarioSistemaId" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("UsuarioSistemaId")</label>
+                <select asp-for="UsuarioSistemaId" class="form-select" asp-items="ViewBag.UsuarioSistemaId">
+                    <option value="">-- Ninguno (opcional) --</option>
+                </select>
+                <span asp-validation-for="UsuarioSistemaId" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="Comentario" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("Comentario")</label>
+                <input asp-for="Comentario" class="form-control" />
+                <span asp-validation-for="Comentario" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-bmx-navy">
+                <i class="bi bi-save me-1"></i>Guardar cambios
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+

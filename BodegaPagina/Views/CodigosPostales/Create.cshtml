@@ -1,0 +1,50 @@
+@using BodegaPagina.Services
+@model BodegaPagina.Models.CodigoPostal
+
+@{
+    ViewData["Title"] = "Nuevo - CodigoPostal";
+}
+
+<div class="bmx-card p-3 p-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <h2 class="h5 fw-bold mb-0">Nuevo registro: @CatalogoDisplay.Etiqueta("CodigoPostal")</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Volver al listado
+        </a>
+    </div>
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <label asp-for="MunicipioId" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("MunicipioId")</label>
+                <select asp-for="MunicipioId" class="form-select" asp-items="ViewBag.MunicipioId">
+                    <option value="">-- Seleccione una opción --</option>
+                </select>
+                <span asp-validation-for="MunicipioId" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="Codigo" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("Codigo")</label>
+                <input asp-for="Codigo" class="form-control" />
+                <span asp-validation-for="Codigo" class="text-danger small"></span>
+            </div>
+            <div class="col-12 col-md-6">
+                <label asp-for="Localidad" class="form-label small fw-semibold">@CatalogoDisplay.Etiqueta("Localidad")</label>
+                <input asp-for="Localidad" class="form-control" />
+                <span asp-validation-for="Localidad" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-bmx-accent">
+                <i class="bi bi-check-lg me-1"></i>Guardar
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

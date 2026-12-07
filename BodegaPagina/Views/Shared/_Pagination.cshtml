@@ -1,0 +1,39 @@
+@{
+    var pagina = (int)(ViewBag.Pagina ?? 1);
+    var totalPaginas = (int)(ViewBag.TotalPaginas ?? 1);
+    var totalRegistros = (int)(ViewBag.TotalRegistros ?? 0);
+    var buscar = ViewBag.Buscar as string;
+}
+
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 mt-3">
+    <div class="small text-muted">
+        Mostrando página <strong>@pagina</strong> de <strong>@totalPaginas</strong> (@totalRegistros registros en total)
+    </div>
+
+    @if (totalPaginas > 1)
+    {
+        <nav aria-label="Paginación de resultados">
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(pagina <= 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-pagina="@(pagina - 1)" asp-route-buscar="@buscar">Anterior</a>
+                </li>
+
+                @{
+                    var inicio = Math.Max(1, pagina - 2);
+                    var fin = Math.Min(totalPaginas, pagina + 2);
+                }
+
+                @for (var i = inicio; i <= fin; i++)
+                {
+                    <li class="page-item @(i == pagina ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-pagina="@i" asp-route-buscar="@buscar">@i</a>
+                    </li>
+                }
+
+                <li class="page-item @(pagina >= totalPaginas ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-pagina="@(pagina + 1)" asp-route-buscar="@buscar">Siguiente</a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>

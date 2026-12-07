@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = "Módulo programado";
+}
+
+<div class="bmx-card p-4">
+    <span class="badge bg-info text-dark mb-2">Disponible en Fase 2 / Fase 3</span>
+    <h2 class="h4 fw-bold mb-2">@ViewBag.Tabla</h2>
+    <p class="text-muted mb-3">
+        Esta pantalla corresponde a las fases siguientes del plan (CRUD autogenerado de las 93 tablas en Fase 2 o módulos operativos en Fase 3).
+    </p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-bmx-navy btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Volver al inicio
+    </a>
+</div>

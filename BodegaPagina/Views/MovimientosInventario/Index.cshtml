@@ -1,0 +1,91 @@
+@using BodegaPagina.Services
+@model IEnumerable<BodegaPagina.Models.MovimientoInventario>
+
+@{
+    ViewData["Title"] = "MovimientoInventario";
+}
+
+<div class="bmx-card p-3 p-md-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+        <div>
+            <h2 class="h5 fw-bold mb-0">@CatalogoDisplay.Etiqueta("MovimientoInventario")</h2>
+            <small class="text-muted">Catálogo administrativo (MovimientoInventario)</small>
+        </div>
+
+        <div class="d-flex flex-column flex-sm-row gap-2">
+            <form asp-action="Index" method="get" class="d-flex gap-2">
+                <input type="search" name="buscar" value="@ViewBag.Buscar" class="form-control form-control-sm" placeholder="Buscar..." />
+                <button type="submit" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-search"></i>
+                </button>
+                @if (!string.IsNullOrWhiteSpace(ViewBag.Buscar as string))
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary btn-sm" title="Limpiar búsqueda">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                }
+            </form>
+            <a asp-action="Create" class="btn btn-bmx-accent btn-sm text-nowrap">
+                <i class="bi bi-plus-lg me-1"></i>Nuevo registro
+            </a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>@CatalogoDisplay.Etiqueta("TipoMovimiento")</th>
+                    <th>@CatalogoDisplay.Etiqueta("Cantidad")</th>
+                    <th>@CatalogoDisplay.Etiqueta("ExistenciaAnterior")</th>
+                    <th>@CatalogoDisplay.Etiqueta("ExistenciaPosterior")</th>
+                    <th>@CatalogoDisplay.Etiqueta("FechaMovimiento")</th>
+                    <th>@CatalogoDisplay.Etiqueta("TransferenciaId")</th>
+                    <th>@CatalogoDisplay.Etiqueta("Motivo")</th>
+                    <th>@CatalogoDisplay.Etiqueta("Almacen")</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="9" class="text-center text-muted py-4">
+                        No se encontraron registros.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@Html.DisplayFor(modelItem => item.TipoMovimiento)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Cantidad)</td>
+                        <td>@Html.DisplayFor(modelItem => item.ExistenciaAnterior)</td>
+                        <td>@Html.DisplayFor(modelItem => item.ExistenciaPosterior)</td>
+                        <td>@Html.DisplayFor(modelItem => item.FechaMovimiento)</td>
+                        <td>@Html.DisplayFor(modelItem => item.TransferenciaId)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Motivo)</td>
+                        <td>@CatalogoDisplay.Texto(item.Almacen)</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@item.MovimientoInventarioId" class="btn btn-outline-secondary btn-sm" title="Detalles">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a asp-action="Edit" asp-route-id="@item.MovimientoInventarioId" class="btn btn-outline-primary btn-sm" title="Editar">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@item.MovimientoInventarioId" class="btn btn-outline-danger btn-sm" title="Eliminar">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+
+    <partial name="_Pagination" />
+</div>
+

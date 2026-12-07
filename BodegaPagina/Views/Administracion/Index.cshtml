@@ -1,0 +1,130 @@
+@model BodegaPagina.ViewModels.AdministracionUsuariosIndexViewModel
+@{
+    ViewData["Title"] = "Seguridad y auditoría";
+}
+
+<div class="container-fluid px-0">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Seguridad y auditoría</h1>
+            <p class="text-muted mb-0">Administración de cuentas y roles. Esta sección está restringida al rol ADMIN.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-action="CrearUsuario" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Crear usuario</a>
+            <a asp-action="Roles" class="btn btn-outline-primary"><i class="bi bi-shield-lock me-1"></i>Roles y permisos</a>
+            <a asp-action="Bitacora" class="btn btn-outline-secondary"><i class="bi bi-journal-text me-1"></i>Bitácora</a>
+        </div>
+    </div>
+
+    @if (TempData["AdministracionExito"] is string exito)
+    {
+        <div class="alert alert-success" role="status">@exito</div>
+    }
+    @if (TempData["AdministracionAviso"] is string aviso)
+    {
+        <div class="alert alert-warning" role="status">@aviso</div>
+    }
+
+    <section class="card shadow-sm mb-4" aria-labelledby="filtros-usuarios">
+        <div class="card-body">
+            <h2 id="filtros-usuarios" class="h5 mb-3">Buscar usuarios</h2>
+            <form asp-action="Index" method="get" class="row g-3 align-items-end">
+                <div class="col-12 col-lg-7">
+                    <label asp-for="Buscar" class="form-label">Usuario, correo o empleado</label>
+                    <input asp-for="Buscar" class="form-control" maxlength="200" placeholder="Nombre de usuario, correo, número o nombre de empleado" />
+                </div>
+                <div class="col-12 col-md-6 col-lg-3">
+                    <label asp-for="Activo" class="form-label">Estado de cuenta</label>
+                    <select asp-for="Activo" class="form-select">
+                        <option value="">Todas</option>
+                        <option value="true">Activas</option>
+                        <option value="false">Inactivas</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-6 col-lg-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Buscar</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card shadow-sm" aria-labelledby="usuarios-titulo">
+        <div class="card-header bg-white d-flex flex-column flex-sm-row justify-content-between gap-2">
+            <h2 id="usuarios-titulo" class="h5 mb-0">Cuentas del sistema</h2>
+            <span class="small text-muted">@Model.TotalRegistros registro(s)</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Usuario / correo</th>
+                            <th scope="col">Empleado</th>
+                            <th scope="col">Roles vigentes</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Último acceso (UTC)</th>
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @if (Model.Usuarios.Count == 0)
+                    {
+                        <tr><td colspan="6" class="text-center text-muted py-4">No hay usuarios que coincidan con los filtros.</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var usuario in Model.Usuarios)
+                        {
+                            <tr>
+                                <td><div class="fw-semibold">@usuario.NombreUsuario</div><small class="text-muted">@usuario.Correo</small></td>
+                                <td><div>@usuario.NombreEmpleado</div><small class="text-muted">EmpleadoID @usuario.EmpleadoId · @usuario.NumeroEmpleado</small></td>
+                                <td>@usuario.RolesTexto</td>
+                                <td><span class="badge @(usuario.Activo ? "text-bg-success" : "text-bg-secondary")">@(usuario.Activo ? "Activa" : "Inactiva")</span></td>
+                                <td class="text-nowrap">@(usuario.UltimoAcceso?.ToString("yyyy-MM-dd HH:mm") ?? "Sin acceso")</td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <a asp-action="AsignarRoles" asp-route-id="@usuario.UsuarioSistemaId" class="btn btn-sm btn-outline-primary">Roles</a>
+                                        <a asp-action="RestablecerContrasena" asp-route-id="@usuario.UsuarioSistemaId" class="btn btn-sm btn-outline-secondary">Restablecer contraseña</a>
+                                        @if (usuario.UsuarioSistemaId == Model.UsuarioActualId && usuario.Activo)
+                                        {
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" disabled title="No puedes desactivar tu propia sesión administrativa">Desactivar</button>
+                                        }
+                                        else
+                                        {
+                                            <form asp-action="CambiarEstadoUsuario" method="post" class="d-inline">
+                                                <input type="hidden" name="id" value="@usuario.UsuarioSistemaId" />
+                                                <input type="hidden" name="activar" value="@(!usuario.Activo)" />
+                                                <input type="hidden" name="buscar" value="@Model.Buscar" />
+                                                <input type="hidden" name="activo" value="@Model.Activo" />
+                                                <input type="hidden" name="pagina" value="@Model.Pagina" />
+                                                <button type="submit" class="btn btn-sm @(usuario.Activo ? "btn-outline-danger" : "btn-outline-success")">@(usuario.Activo ? "Desactivar" : "Activar")</button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        @if (Model.TotalPaginas > 1)
+        {
+            <div class="card-footer bg-white d-flex justify-content-between align-items-center gap-2">
+                <span class="small text-muted">Página @Model.Pagina de @Model.TotalPaginas</span>
+                <div class="d-flex gap-2">
+                    @if (Model.Pagina > 1)
+                    {
+                        <a asp-action="Index" asp-route-buscar="@Model.Buscar" asp-route-activo="@Model.Activo" asp-route-pagina="@(Model.Pagina - 1)" class="btn btn-sm btn-outline-secondary">Anterior</a>
+                    }
+                    @if (Model.Pagina < Model.TotalPaginas)
+                    {
+                        <a asp-action="Index" asp-route-buscar="@Model.Buscar" asp-route-activo="@Model.Activo" asp-route-pagina="@(Model.Pagina + 1)" class="btn btn-sm btn-outline-secondary">Siguiente</a>
+                    }
+                </div>
+            </div>
+        }
+    </section>
+</div>

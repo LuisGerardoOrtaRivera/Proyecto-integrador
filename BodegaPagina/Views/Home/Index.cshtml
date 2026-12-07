@@ -1,0 +1,93 @@
+﻿@using System.Security.Claims
+@using BodegaPagina.Services
+@{
+    ViewData["Title"] = "Inicio — Bodegamax (Fase 1)";
+    var roles = User.FindAll(ClaimTypes.Role).Select(r => r.Value).ToList();
+    var esAdmin = User.IsInRole("ADMIN");
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div class="bmx-card p-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div>
+                <span class="badge bg-warning text-dark mb-2">Fase 1 completada — Base del proyecto</span>
+                <h2 class="h4 fw-bold mb-1">Bienvenido a Bodegamax, @(User.FindFirstValue("NombreCompleto") ?? User.Identity?.Name)</h2>
+                <p class="text-muted mb-0">
+                    Conexión activa con SQL Server (<code>BodegaAurreraProyecto100_Prueba</code>), modelo database-first de 100 tablas y autenticación por cookies.
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var rol in roles)
+                {
+                    <span class="badge @(rol == "ADMIN" ? "bg-dark" : "bg-primary") px-3 py-2 fs-6">Rol: @rol</span>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="bmx-card p-3 h-100">
+            <div class="text-muted small">Sucursales en BD</div>
+            <div class="fs-3 fw-bold text-dark">@ViewBag.TotalSucursales</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="bmx-card p-3 h-100">
+            <div class="text-muted small">Productos en catálogo</div>
+            <div class="fs-3 fw-bold text-dark">@ViewBag.TotalProductos</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="bmx-card p-3 h-100">
+            <div class="text-muted small">Usuarios del sistema</div>
+            <div class="fs-3 fw-bold text-dark">@ViewBag.TotalUsuarios</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="bmx-card p-3 h-100">
+            <div class="text-muted small">Pedidos registrados</div>
+            <div class="fs-3 fw-bold text-dark">@ViewBag.TotalPedidos</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-7">
+        <div class="bmx-card p-4 h-100">
+            <h3 class="h6 fw-bold mb-3"><i class="bi bi-diagram-3 me-2 text-warning"></i>Módulos agrupados en el menú (@ModuloMenuCatalogo.Modulos.Count módulos)</h3>
+            <div class="row g-2">
+                @foreach (var mod in ModuloMenuCatalogo.Modulos)
+                {
+                    <div class="col-12 col-sm-6">
+                        <div class="border rounded p-2 d-flex align-items-center justify-content-between bg-light">
+                            <span class="small fw-semibold"><i class="bi @mod.IconoBootstrap me-1 text-primary"></i>@mod.Titulo</span>
+                            <span class="badge bg-secondary">@mod.Tablas.Count</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="bmx-card p-4 h-100">
+            <h3 class="h6 fw-bold mb-3"><i class="bi bi-shield-lock me-2 text-primary"></i>Prueba de control de acceso por rol</h3>
+            <p class="small text-muted">
+                La ruta <code>/Home/SoloAdmin</code> está protegida con <code>[Authorize(Roles = "ADMIN")]</code>.
+                @if (esAdmin)
+                {
+                    <span>Tu sesión actual tiene rol <strong>ADMIN</strong> y podrá ingresar sin problema.</span>
+                }
+                else
+                {
+                    <span>Tu sesión actual no tiene rol <strong>ADMIN</strong>; al intentar entrar verás la pantalla de Acceso Denegado (403).</span>
+                }
+            </p>
+            <a asp-controller="Home" asp-action="SoloAdmin" class="btn btn-bmx-navy btn-sm">
+                <i class="bi bi-key me-1"></i>Probar ruta SoloAdmin
+            </a>
+        </div>
+    </div>
+</div>

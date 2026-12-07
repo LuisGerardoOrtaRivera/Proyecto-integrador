@@ -1,0 +1,140 @@
+@inherits Microsoft.VisualStudio.Web.CodeGeneration.Templating.RazorTemplateBase
+@using Microsoft.VisualStudio.Web.CodeGeneration.EntityFrameworkCore
+@using System.Collections.Generic
+@using System.Linq
+@@using BodegaPagina.Services
+@@model @GetEnumerableTypeExpression(Model.ViewDataTypeName)
+
+@{
+    var nombreCorto = Model.ViewDataTypeShortName;
+    if (Model.IsLayoutPageSelected)
+    {
+@:@@{
+    @:ViewData["Title"] = "@nombreCorto";
+        if (!string.IsNullOrEmpty(Model.LayoutPageFile))
+        {
+    @:Layout = "@Model.LayoutPageFile";
+        }
+@:}
+    }
+
+    Dictionary<string, IPropertyMetadata> propertyLookup = ((IModelMetadata)Model.ModelMetadata).Properties.ToDictionary(x => x.PropertyName, x => x);
+    Dictionary<string, INavigationMetadata> navigationLookup = ((IModelMetadata)Model.ModelMetadata).Navigations.ToDictionary(x => x.AssociationPropertyName, x => x);
+
+    var columnasMostradas = new List<(string Header, bool IsNav, string Expr)>();
+    foreach (var item in Model.ModelMetadata.ModelType.GetProperties())
+    {
+        if (columnasMostradas.Count >= 8) break;
+        if (propertyLookup.TryGetValue(item.Name, out IPropertyMetadata property)
+            && property.Scaffold && !property.IsForeignKey && !property.IsPrimaryKey)
+        {
+            columnasMostradas.Add((property.PropertyName, false, property.PropertyName));
+        }
+        else if (navigationLookup.TryGetValue(item.Name, out INavigationMetadata navigation))
+        {
+            columnasMostradas.Add((navigation.AssociationPropertyName, true, navigation.AssociationPropertyName));
+        }
+    }
+    string pkName = GetPrimaryKeyName();
+}
+
+<div class="bmx-card p-3 p-md-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+        <div>
+            <h2 class="h5 fw-bold mb-0">@@CatalogoDisplay.Etiqueta("@nombreCorto")</h2>
+            <small class="text-muted">Catálogo administrativo (@nombreCorto)</small>
+        </div>
+
+        <div class="d-flex flex-column flex-sm-row gap-2">
+            <form asp-action="Index" method="get" class="d-flex gap-2">
+                <input type="search" name="buscar" value="@@ViewBag.Buscar" class="form-control form-control-sm" placeholder="Buscar..." />
+                <button type="submit" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-search"></i>
+                </button>
+                @@if (!string.IsNullOrWhiteSpace(ViewBag.Buscar as string))
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary btn-sm" title="Limpiar búsqueda">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                }
+            </form>
+            <a asp-action="Create" class="btn btn-bmx-accent btn-sm text-nowrap">
+                <i class="bi bi-plus-lg me-1"></i>Nuevo registro
+            </a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-sm align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+@foreach (var col in columnasMostradas)
+{
+                    <th>@@CatalogoDisplay.Etiqueta("@col.Header")</th>
+}
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+            @@if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="@(columnasMostradas.Count + 1)" class="text-center text-muted py-4">
+                        No se encontraron registros.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @@foreach (var item in Model)
+                {
+                    <tr>
+@foreach (var col in columnasMostradas)
+{
+    if (col.IsNav)
+    {
+                        <td>@@CatalogoDisplay.Texto(item.@col.Expr)</td>
+    }
+    else
+    {
+                        <td>@@Html.DisplayFor(modelItem => item.@col.Expr)</td>
+    }
+}
+@if (pkName != null)
+{
+                        @:<td class="text-end text-nowrap">
+                            @:<a asp-action="Details" asp-route-id="@@item.@pkName" class="btn btn-outline-secondary btn-sm" title="Detalles">
+                                @:<i class="bi bi-eye"></i>
+                            @:</a>
+                            @:<a asp-action="Edit" asp-route-id="@@item.@pkName" class="btn btn-outline-primary btn-sm" title="Editar">
+                                @:<i class="bi bi-pencil"></i>
+                            @:</a>
+                            @:<a asp-action="Delete" asp-route-id="@@item.@pkName" class="btn btn-outline-danger btn-sm" title="Eliminar">
+                                @:<i class="bi bi-trash"></i>
+                            @:</a>
+                        @:</td>
+}
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+
+    <partial name="_Pagination" />
+</div>
+
+@functions
+{
+    string GetPrimaryKeyName()
+    {
+        return (Model.ModelMetadata.PrimaryKeys != null && Model.ModelMetadata.PrimaryKeys.Length == 1)
+        ? Model.ModelMetadata.PrimaryKeys[0].PropertyName
+        : null;
+    }
+
+    string GetEnumerableTypeExpression(string typeName)
+    {
+        return "IEnumerable<" + typeName + ">";
+    }
+}

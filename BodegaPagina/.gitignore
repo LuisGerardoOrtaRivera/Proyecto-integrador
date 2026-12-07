@@ -1,0 +1,13 @@
+# Build outputs
+bin/
+obj/
+.vs/
+
+# Local-only configuration and user settings
+appsettings.Development.json
+appsettings.*.Local.json
+*.user
+*.suo
+
+# Temporary Manus browser/integration outputs
+.manus/

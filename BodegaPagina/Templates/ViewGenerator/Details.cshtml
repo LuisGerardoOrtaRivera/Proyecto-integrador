@@ -1,0 +1,90 @@
+@inherits Microsoft.VisualStudio.Web.CodeGeneration.Templating.RazorTemplateBase
+@using Microsoft.VisualStudio.Web.CodeGeneration.EntityFrameworkCore
+@using System.Collections.Generic
+@using System.Linq
+@@using BodegaPagina.Services
+@@model @Model.ViewDataTypeName
+
+@{
+    var nombreCorto = Model.ViewDataTypeShortName;
+    if (Model.IsLayoutPageSelected)
+    {
+@:@@{
+    @:ViewData["Title"] = "Detalles - @nombreCorto";
+        if (!string.IsNullOrEmpty(Model.LayoutPageFile))
+        {
+    @:Layout = "@Model.LayoutPageFile";
+        }
+@:}
+    }
+    Dictionary<string, IPropertyMetadata> propertyLookup = ((IModelMetadata)Model.ModelMetadata).Properties.ToDictionary(x => x.PropertyName, x => x);
+    Dictionary<string, INavigationMetadata> navigationLookup = ((IModelMetadata)Model.ModelMetadata).Navigations.ToDictionary(x => x.AssociationPropertyName, x => x);
+    string pkName = GetPrimaryKeyName();
+}
+
+<div class="bmx-card p-3 p-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+            <h2 class="h5 fw-bold mb-0">Detalles: @@CatalogoDisplay.Etiqueta("@nombreCorto")</h2>
+            <small class="text-muted">Registro #@@Model?.@pkName</small>
+        </div>
+        <div class="d-flex gap-2">
+@if (pkName != null)
+{
+            @:<a asp-action="Edit" asp-route-id="@@Model?.@pkName" class="btn btn-bmx-navy btn-sm">
+                @:<i class="bi bi-pencil me-1"></i>Editar
+            @:</a>
+}
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Volver al listado
+            </a>
+        </div>
+    </div>
+
+    <dl class="row mb-0">
+@{
+    foreach (var item in Model.ModelMetadata.ModelType.GetProperties())
+    {
+        if (propertyLookup.TryGetValue(item.Name, out IPropertyMetadata property)
+            && property.Scaffold && !property.IsForeignKey && !property.IsPrimaryKey)
+        {
+        <dt class="col-sm-3 text-muted small">
+            @@CatalogoDisplay.Etiqueta("@property.PropertyName")
+        </dt>
+        <dd class="col-sm-9">
+            @@Html.DisplayFor(model => model.@property.PropertyName)
+        </dd>
+        }
+        else if (navigationLookup.TryGetValue(item.Name, out INavigationMetadata navigation))
+        {
+        <dt class="col-sm-3 text-muted small">
+            @@CatalogoDisplay.Etiqueta("@navigation.AssociationPropertyName")
+        </dt>
+        <dd class="col-sm-9">
+            @@CatalogoDisplay.Texto(Model?.@navigation.AssociationPropertyName)
+        </dd>
+        }
+    }
+}
+    </dl>
+</div>
+
+@if (pkName != null && (nombreCorto is "Empleado" or "Producto" or "Promocion" or "UsuarioSistema" or "RolSistema"))
+{
+    @:@@if (Model is not null)
+    @:{
+    @:<div class="mt-4">
+        @:@@await Component.InvokeAsync("RelacionesCompuestas", new { entidad = "@nombreCorto", id = Model.@pkName })
+    @:</div>
+    @:}
+}
+
+@functions
+{
+    string GetPrimaryKeyName()
+    {
+        return (Model.ModelMetadata.PrimaryKeys != null && Model.ModelMetadata.PrimaryKeys.Length == 1)
+        ? Model.ModelMetadata.PrimaryKeys[0].PropertyName
+        : null;
+    }
+}

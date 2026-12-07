@@ -1,0 +1,328 @@
+@inherits Microsoft.VisualStudio.Web.CodeGeneration.Templating.RazorTemplateBase
+@using System.Collections.Generic
+@using System.Linq
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using BodegaPagina.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+@{
+    foreach (var namespaceName in Model.RequiredNamespaces)
+    {
+@:using @namespaceName;
+    }
+}
+
+namespace @Model.ControllerNamespace
+{
+@{
+    string routePrefix;
+    if (String.IsNullOrEmpty(Model.AreaName))
+    {
+        routePrefix = Model.ControllerRootName;
+    }
+    else
+    {
+        routePrefix = Model.AreaName + "/" + Model.ControllerRootName;
+    }
+    var modelProperties = new List<string>();
+    foreach (var property in Model.ModelMetadata.Properties)
+    {
+        if (property.Scaffold && !property.IsReadOnly && !string.Equals(property.PropertyName, "Diferencia", StringComparison.OrdinalIgnoreCase))
+        {
+            modelProperties.Add(property.PropertyName);
+        }
+    }
+    var bindString = string.Join(",", modelProperties);
+    var contextTypeName = Model.ContextTypeName;
+    var entitySetName = Model.ModelMetadata.EntitySetName;
+    var entitySetVar = Model.EntitySetVariable ??
+        (String.IsNullOrEmpty(entitySetName)
+            ? entitySetName
+            : (entitySetName.Substring(0, length: 1).ToLowerInvariant() + entitySetName.Substring(1)));
+    var primaryKeyName = Model.ModelMetadata.PrimaryKeys[0].PropertyName;
+    var primaryKeyShortTypeName = Model.ModelMetadata.PrimaryKeys[0].ShortTypeName;
+    var primaryKeyType = Model.ModelMetadata.PrimaryKeys[0].TypeName;
+    var primaryKeyNullableTypeName = GetNullableTypeName(primaryKeyType, primaryKeyShortTypeName);
+    var relatedProperties = new Dictionary<string, dynamic>();
+    foreach (var nav in Model.ModelMetadata.Navigations)
+    {
+        relatedProperties.Add(nav.AssociationPropertyName, nav);
+    }
+
+    // Mapeo de propiedades FK -> EntitySetName destino (incluye FKs compuestas como DetalleRecepcion.ProductoId)
+    var fkSelects = new Dictionary<string, string>(StringComparer.Ordinal);
+    foreach (var nav in relatedProperties.Values)
+    {
+        string fkProp = nav.ForeignKeyPropertyNames[0];
+        if (!fkSelects.ContainsKey(fkProp))
+        {
+            fkSelects.Add(fkProp, nav.EntitySetName);
+        }
+    }
+    foreach (var prop in Model.ModelMetadata.Properties)
+    {
+        if (prop.IsForeignKey && !fkSelects.ContainsKey(prop.PropertyName))
+        {
+            var guessedSet = prop.PropertyName.EndsWith("Id", StringComparison.Ordinal)
+                ? prop.PropertyName.Substring(0, prop.PropertyName.Length - 2)
+                : prop.PropertyName;
+            fkSelects.Add(prop.PropertyName, guessedSet);
+        }
+    }
+
+    var inlineIncludes = "";
+    foreach (var property in relatedProperties.Values)
+    {
+        inlineIncludes += string.Format("{0}                .Include(x => x.{1})", Environment.NewLine, property.AssociationPropertyName);
+    }
+
+    if (!string.IsNullOrEmpty(Model.AreaName))
+    {
+    @:@string.Format("[Area(\"{0}\")]", Model.AreaName)
+    }
+}
+    [Authorize(Roles = "ADMIN")]
+    public class @Model.ControllerName : Controller
+    {
+        private readonly @Model.ContextTypeName _context;
+        private readonly CatalogoLookupService _lookup;
+
+        public @(Model.ControllerName)(@Model.ContextTypeName context, CatalogoLookupService lookup)
+        {
+            _context = context;
+            _lookup = lookup;
+        }
+
+        // GET: @routePrefix
+        public async Task<IActionResult> Index(string? buscar, int pagina = 1)
+        {
+@{
+    var includeExpressions = String.Join("", relatedProperties
+        .Values
+        .Select(property => String.Format(".Include(x => x.{0})", property.AssociationPropertyName)));
+    if (!String.IsNullOrEmpty(includeExpressions))
+    {
+            @:var query = _context.@(entitySetName).AsNoTracking()@includeExpressions;
+    }
+    else
+    {
+            @:var query = _context.@(entitySetName).AsNoTracking();
+    }
+}
+            var (items, totalRegistros, paginaActual, totalPaginas) =
+                await CrudQueryHelper.PaginarAsync(query, buscar, "@primaryKeyName", pagina, 15);
+
+            ViewBag.Buscar = buscar;
+            ViewBag.Pagina = paginaActual;
+            ViewBag.TotalPaginas = totalPaginas;
+            ViewBag.TotalRegistros = totalRegistros;
+            return View(items);
+        }
+
+        // GET: @routePrefix/Details/5
+        public async Task<IActionResult> Details(@primaryKeyNullableTypeName id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var @Model.ModelVariable = await _context.@(entitySetName).AsNoTracking()@inlineIncludes
+                .FirstOrDefaultAsync(m => m.@primaryKeyName == id);
+            if (@Model.ModelVariable == null)
+            {
+                return NotFound();
+            }
+
+            return View(@Model.ModelVariable);
+        }
+
+        // GET: @routePrefix/Create
+        public async Task<IActionResult> Create()
+        {
+            await CargarListasDesplegablesAsync();
+            return View();
+        }
+
+        // POST: @routePrefix/Create
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create([Bind("@bindString")] @Model.ModelTypeName @Model.ModelVariable)
+        {
+@{
+    foreach (var navName in relatedProperties.Keys)
+    {
+            @:ModelState.Remove("@navName");
+    }
+}
+            if (ModelState.IsValid)
+            {
+                try
+                {
+@{
+    if (!string.IsNullOrEmpty(primaryKeyType) && IsGuid(primaryKeyType))
+    {
+                    @:@(Model.ModelVariable).@primaryKeyName = Guid.NewGuid();
+    }
+}
+                    _context.Add(@Model.ModelVariable);
+                    await _context.SaveChangesAsync();
+                    TempData["MensajeExito"] = "Registro creado correctamente.";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (DbUpdateException ex)
+                {
+                    ModelState.AddModelError(string.Empty, "No se pudo guardar el registro: " + (ex.InnerException?.Message ?? ex.Message));
+                }
+            }
+
+            await CargarListasDesplegablesAsync(@Model.ModelVariable);
+            return View(@Model.ModelVariable);
+        }
+
+        // GET: @routePrefix/Edit/5
+        public async Task<IActionResult> Edit(@primaryKeyNullableTypeName id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var @Model.ModelVariable = await _context.@(entitySetName).FindAsync(id);
+            if (@Model.ModelVariable == null)
+            {
+                return NotFound();
+            }
+
+            await CargarListasDesplegablesAsync(@Model.ModelVariable);
+            return View(@Model.ModelVariable);
+        }
+
+        // POST: @routePrefix/Edit/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(@primaryKeyShortTypeName id, [Bind("@bindString")] @Model.ModelTypeName @Model.ModelVariable)
+        {
+            if (id != @Model.ModelVariable.@primaryKeyName)
+            {
+                return NotFound();
+            }
+
+@{
+    foreach (var navName in relatedProperties.Keys)
+    {
+            @:ModelState.Remove("@navName");
+    }
+}
+            if (ModelState.IsValid)
+            {
+                try
+                {
+                    _context.Update(@Model.ModelVariable);
+                    await _context.SaveChangesAsync();
+                    TempData["MensajeExito"] = "Registro actualizado correctamente.";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    if (!@(Model.ModelTypeName)Exists(@Model.ModelVariable.@primaryKeyName))
+                    {
+                        return NotFound();
+                    }
+                    throw;
+                }
+                catch (DbUpdateException ex)
+                {
+                    ModelState.AddModelError(string.Empty, "No se pudo actualizar el registro: " + (ex.InnerException?.Message ?? ex.Message));
+                }
+            }
+
+            await CargarListasDesplegablesAsync(@Model.ModelVariable);
+            return View(@Model.ModelVariable);
+        }
+
+        // GET: @routePrefix/Delete/5
+        public async Task<IActionResult> Delete(@primaryKeyNullableTypeName id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var @Model.ModelVariable = await _context.@(entitySetName).AsNoTracking()@inlineIncludes
+                .FirstOrDefaultAsync(m => m.@primaryKeyName == id);
+            if (@Model.ModelVariable == null)
+            {
+                return NotFound();
+            }
+
+            return View(@Model.ModelVariable);
+        }
+
+        // POST: @routePrefix/Delete/5
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(@primaryKeyShortTypeName id)
+        {
+            var @Model.ModelVariable = await _context.@(entitySetName).FindAsync(id);
+            if (@Model.ModelVariable != null)
+            {
+                try
+                {
+                    _context.@(entitySetName).Remove(@Model.ModelVariable);
+                    await _context.SaveChangesAsync();
+                    TempData["MensajeExito"] = "Registro eliminado correctamente.";
+                }
+                catch (DbUpdateException)
+                {
+                    TempData["MensajeError"] = "No se puede eliminar este registro porque está siendo utilizado por otros datos del sistema.";
+                }
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        private bool @(Model.ModelTypeName)Exists(@primaryKeyShortTypeName id)
+        {
+            return _context.@(entitySetName).Any(e => e.@primaryKeyName == id);
+        }
+
+        private async Task CargarListasDesplegablesAsync(@Model.ModelTypeName? modelo = null)
+        {
+@{
+    foreach (var kvp in fkSelects)
+    {
+            @:ViewData["@kvp.Key"] = await _lookup.CrearSelectListAsync("@kvp.Value", modelo?.@kvp.Key);
+    }
+}
+        }
+    }
+}
+@functions
+{
+    string GetNullableTypeName(string typeName, string shortTypeName)
+    {
+        Type primaryKeyType = null;
+        try
+        {
+            primaryKeyType = Type.GetType(typeName);
+        }
+        catch
+        {
+        }
+        if (primaryKeyType != null && (!Microsoft.VisualStudio.Web.CodeGeneration.Templating.TypeUtilities.IsNullable(primaryKeyType) || IsGuid(typeName)))
+        {
+            return shortTypeName + "?";
+        }
+        return shortTypeName;
+    }
+
+    bool IsGuid(string typeName) {
+        return String.Equals("System.Guid", typeName, StringComparison.OrdinalIgnoreCase);
+    }
+}

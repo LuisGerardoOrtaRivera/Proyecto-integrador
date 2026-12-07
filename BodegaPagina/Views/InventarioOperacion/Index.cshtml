@@ -1,0 +1,131 @@
+@model BodegaPagina.ViewModels.InventarioOperacionViewModel
+@{
+    ViewData["Title"] = "Inventario por sucursal";
+}
+
+<div class="container-fluid px-0">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Inventario por sucursal</h1>
+            <p class="text-muted mb-0">Consulta de solo lectura. Disponible = existencia menos cantidad reservada.</p>
+        </div>
+        <a asp-controller="InventarioOperacion" asp-action="Movimientos" class="btn btn-outline-primary">
+            Consultar movimientos
+        </a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorFiltro))
+    {
+        <div class="alert alert-warning" role="alert">@Model.ErrorFiltro</div>
+    }
+
+    <section class="card shadow-sm mb-4" aria-labelledby="filtros-inventario">
+        <div class="card-body">
+            <h2 id="filtros-inventario" class="h5 mb-3">Filtros</h2>
+            <form asp-action="Index" method="get" class="row g-3 align-items-end">
+                <div class="col-12 col-md-5 col-lg-4">
+                    <label for="SucursalId" class="form-label">Sucursal</label>
+                    <select asp-for="SucursalId" class="form-select" asp-items="Model.Sucursales">
+                        <option value="">Todas las sucursales</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-5 col-lg-4">
+                    <label for="AlmacenId" class="form-label">Almacén</label>
+                    <select asp-for="AlmacenId" class="form-select" asp-items="Model.Almacenes">
+                        <option value="">Todos los almacenes</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-2 col-lg-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Filtrar</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card shadow-sm" aria-labelledby="existencias-titulo">
+        <div class="card-header bg-white d-flex flex-column flex-sm-row justify-content-between gap-2">
+            <h2 id="existencias-titulo" class="h5 mb-0">Existencias</h2>
+            <span class="small text-muted">@Model.TotalRegistros registro(s)</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Sucursal</th>
+                            <th scope="col">Almacén</th>
+                            <th scope="col">SKU</th>
+                            <th scope="col">Producto</th>
+                            <th scope="col" class="text-end">Existencia</th>
+                            <th scope="col" class="text-end">Reservada</th>
+                            <th scope="col" class="text-end">Disponible</th>
+                            <th scope="col" class="text-end">Punto de reorden</th>
+                            <th scope="col">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Registros.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="9" class="text-center text-muted py-4">No hay existencias que coincidan con los filtros.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var fila in Model.Registros)
+                            {
+                                <tr>
+                                    <td><span class="fw-semibold">@fila.CodigoSucursal</span><br /><small class="text-muted">@fila.NombreSucursal</small></td>
+                                    <td><span class="fw-semibold">@fila.CodigoAlmacen</span><br /><small class="text-muted">@fila.NombreAlmacen</small></td>
+                                    <td>@fila.Sku</td>
+                                    <td>@fila.NombreProducto</td>
+                                    <td class="text-end">@fila.Existencia.ToString("N2")</td>
+                                    <td class="text-end">@fila.CantidadReservada.ToString("N2")</td>
+                                    <td class="text-end fw-semibold">@fila.Disponible.ToString("N2")</td>
+                                    <td class="text-end">@fila.PuntoReorden.ToString("N2")</td>
+                                    <td>
+                                        @if (fila.RequiereReorden)
+                                        {
+                                            <span class="badge text-bg-warning">En o bajo reorden</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge text-bg-success">Normal</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer bg-white">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+                <span class="small text-muted">Página @Model.Pagina de @Model.TotalPaginas (@Model.TotalRegistros registros)</span>
+                @if (Model.TotalPaginas > 1)
+                {
+                    var inicio = Math.Max(1, Model.Pagina - 2);
+                    var fin = Math.Min(Model.TotalPaginas, Model.Pagina + 2);
+                    <nav aria-label="Paginación de existencias">
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item @(Model.Pagina <= 1 ? "disabled" : "")">
+                                <a class="page-link" asp-action="Index" asp-route-sucursalId="@Model.SucursalId" asp-route-almacenId="@Model.AlmacenId" asp-route-pagina="@(Model.Pagina - 1)">Anterior</a>
+                            </li>
+                            @for (var numero = inicio; numero <= fin; numero++)
+                            {
+                                <li class="page-item @(numero == Model.Pagina ? "active" : "")">
+                                    <a class="page-link" asp-action="Index" asp-route-sucursalId="@Model.SucursalId" asp-route-almacenId="@Model.AlmacenId" asp-route-pagina="@numero" aria-current="@(numero == Model.Pagina ? "page" : null)">@numero</a>
+                                </li>
+                            }
+                            <li class="page-item @(Model.Pagina >= Model.TotalPaginas ? "disabled" : "")">
+                                <a class="page-link" asp-action="Index" asp-route-sucursalId="@Model.SucursalId" asp-route-almacenId="@Model.AlmacenId" asp-route-pagina="@(Model.Pagina + 1)">Siguiente</a>
+                            </li>
+                        </ul>
+                    </nav>
+                }
+            </div>
+        </div>
+    </section>
+</div>

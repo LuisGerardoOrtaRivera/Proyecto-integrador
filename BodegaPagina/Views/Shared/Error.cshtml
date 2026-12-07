@@ -1,0 +1,27 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error inesperado";
+}
+
+<div class="container py-5">
+    <div class="bmx-card p-4 mx-auto" style="max-width: 640px;">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="badge bg-danger p-3 rounded-circle"><i class="bi bi-exclamation-octagon fs-4"></i></span>
+            <div>
+                <h2 class="h5 mb-1">Ocurrió un error al procesar la solicitud</h2>
+                <p class="text-muted mb-0 small">El incidente fue registrado en la bitácora del servidor.</p>
+            </div>
+        </div>
+
+        @if (Model.ShowRequestId)
+        {
+            <p class="small mb-3">
+                <strong>ID de seguimiento:</strong> <code>@Model.RequestId</code>
+            </p>
+        }
+
+        <a asp-controller="Home" asp-action="Index" class="btn btn-bmx-navy btn-sm">
+            <i class="bi bi-house me-1"></i>Volver al inicio
+        </a>
+    </div>
+</div>

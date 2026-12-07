@@ -1,0 +1,76 @@
+@model BodegaPagina.ViewModels.CrearUsuarioAdminViewModel
+@{
+    ViewData["Title"] = "Crear usuario";
+}
+
+<div class="container-fluid px-0">
+    <div class="mb-4">
+        <a asp-action="Index" class="small text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Volver a usuarios</a>
+        <h1 class="h3 mt-2 mb-1">Crear usuario</h1>
+        <p class="text-muted mb-0">El registro debe vincularse a un empleado existente. La contraseña se guardará con PasswordHasher.</p>
+    </div>
+
+    <form asp-action="CrearUsuario" method="post" class="card shadow-sm">
+        <div class="card-body">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="row g-3">
+                <div class="col-12 col-lg-6">
+                    <label asp-for="EmpleadoId" class="form-label">Empleado existente</label>
+                    <select asp-for="EmpleadoId" asp-items="Model.Empleados" class="form-select">
+                        <option value="0">Selecciona un empleado</option>
+                    </select>
+                    <span asp-validation-for="EmpleadoId" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <label asp-for="NombreUsuario" class="form-label">Nombre de usuario</label>
+                    <input asp-for="NombreUsuario" class="form-control" autocomplete="username" maxlength="100" />
+                    <span asp-validation-for="NombreUsuario" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Correo" class="form-label">Correo</label>
+                    <input asp-for="Correo" class="form-control" type="email" autocomplete="email" maxlength="254" />
+                    <span asp-validation-for="Correo" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <label asp-for="ContrasenaInicial" class="form-label">Contraseña inicial</label>
+                    <input asp-for="ContrasenaInicial" class="form-control" type="password" autocomplete="new-password" />
+                    <span asp-validation-for="ContrasenaInicial" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <label asp-for="ConfirmarContrasena" class="form-label">Confirmar contraseña</label>
+                    <input asp-for="ConfirmarContrasena" class="form-control" type="password" autocomplete="new-password" />
+                    <span asp-validation-for="ConfirmarContrasena" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <hr class="my-4" />
+            <fieldset>
+                <legend class="h5">Roles iniciales</legend>
+                <p class="small text-muted">Se pueden seleccionar únicamente roles activos existentes.</p>
+                <span asp-validation-for="RolesSeleccionados" class="text-danger small"></span>
+                @if (Model.Roles.Count == 0)
+                {
+                    <div class="alert alert-warning mb-0">No hay roles activos disponibles.</div>
+                }
+                else
+                {
+                    <div class="row g-2">
+                        @foreach (var rol in Model.Roles)
+                        {
+                            <div class="col-12 col-md-6 col-xl-4">
+                                <label class="border rounded p-3 h-100 d-flex gap-2 align-items-start">
+                                    <input type="checkbox" class="form-check-input mt-1" name="RolesSeleccionados" value="@rol.RolSistemaId" checked="@(rol.Seleccionado)" />
+                                    <span><strong>@rol.CodigoRol — @rol.NombreRol</strong>@if (!string.IsNullOrWhiteSpace(rol.Descripcion)){<br /><small class="text-muted">@rol.Descripcion</small>}</span>
+                                </label>
+                            </div>
+                        }
+                    </div>
+                }
+            </fieldset>
+        </div>
+        <div class="card-footer bg-white d-flex flex-wrap justify-content-end gap-2">
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Crear usuario</button>
+        </div>
+    </form>
+</div>

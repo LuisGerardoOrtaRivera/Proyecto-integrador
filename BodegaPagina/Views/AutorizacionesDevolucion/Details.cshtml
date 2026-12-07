@@ -1,0 +1,64 @@
+@using BodegaPagina.Services
+@model BodegaPagina.Models.AutorizacionDevolucion
+
+@{
+    ViewData["Title"] = "Detalles - AutorizacionDevolucion";
+}
+
+<div class="bmx-card p-3 p-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+            <h2 class="h5 fw-bold mb-0">Detalles: @CatalogoDisplay.Etiqueta("AutorizacionDevolucion")</h2>
+            <small class="text-muted">Registro #@Model?.AutorizacionDevolucionId</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model?.AutorizacionDevolucionId" class="btn btn-bmx-navy btn-sm">
+                <i class="bi bi-pencil me-1"></i>Editar
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Volver al listado
+            </a>
+        </div>
+    </div>
+
+    <dl class="row mb-0">
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("FechaDecision")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.FechaDecision)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Decision")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Decision)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("ImporteMaximoAutorizado")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.ImporteMaximoAutorizado)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Comentario")
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Comentario)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Devolucion")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.Devolucion)
+        </dd>
+        <dt class="col-sm-3 text-muted small">
+            @CatalogoDisplay.Etiqueta("Empleado")
+        </dt>
+        <dd class="col-sm-9">
+            @CatalogoDisplay.Texto(Model?.Empleado)
+        </dd>
+    </dl>
+</div>
+
+
