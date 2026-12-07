@@ -97,19 +97,19 @@ No se encontró un archivo `.sql` ni una carpeta de migraciones versionada para 
 
 - [Manual de usuario](docs/manual-usuario.md)
 - [Diagramas de arquitectura y modelo ER resumido](docs/diagramas-er.md)
-- [Guía para agregar capturas](docs/capturas/README.md)
+- [Guía para agregar capturas](docs/img/README.md)
 - [Nota sobre disponibilidad del script de base de datos](database/README.md)
 - [Licencia MIT](LICENSE)
 
 ## Capturas
 
-La carpeta está preparada, pero el repositorio todavía no contiene capturas de la interfaz. Se prevén imágenes del inicio de sesión, el menú, los módulos y una pantalla CRUD; revisa la [guía de capturas](docs/capturas/README.md) para agregarlas.
+La carpeta `docs/img/` está preparada, pero el repositorio todavía no contiene capturas de la interfaz. Se prevén imágenes del inicio de sesión, el menú, los módulos y una pantalla CRUD; revisa la [guía de capturas](docs/img/README.md) para agregarlas.
 
 <!-- Al incorporar los archivos, sustituye este comentario por las imágenes reales:
-![Inicio de sesión](docs/capturas/login.png)
-![Menú principal](docs/capturas/menu.png)
-![Módulos](docs/capturas/modulos.png)
-![Administración de registros](docs/capturas/crud-productos.png)
+![Inicio de sesión](docs/img/login.png)
+![Menú principal](docs/img/menu.png)
+![Módulos](docs/img/modulos.png)
+![Administración de registros](docs/img/crud-productos.png)
 -->
 
 ## Licencia
