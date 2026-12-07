@@ -8,11 +8,10 @@
 
 | Dato | Estado |
 | --- | --- |
-| Equipo | Pendiente de confirmar por el equipo |
-| Materia | Pendiente de confirmar |
-| Fecha de entrega | Pendiente de confirmar |
+| Equipo | Luis Gerardo Orta Rivera y Sara Abigail Guevara Herrera |
+| Materia | Fundamentos de Bases de Datos |
+| Fecha de entrega | Lunes 7 Diciembre |
 
-Completa estos datos antes de entregar el proyecto; no se asignan nombres, materia ni fecha sin confirmación.
 
 ## Funcionalidades implementadas
 
